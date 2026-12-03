@@ -9,6 +9,9 @@ Yang dari Google Popular Times: jam buka dan bentuk pola keramaian (dibaca visua
 import numpy as np
 import pandas as pd
 from datetime import date, datetime, timedelta
+from pathlib import Path
+
+OUT_DIR = Path(__file__).resolve().parent.parent / "data"   # hasil ditulis ke data-science/data/
 
 # ============================ ASUMSI ============================
 SEED = 42
@@ -44,37 +47,45 @@ CUANGKI_LIDAH_PER_PORSI, CUANGKI_TAHU_PER_PORSI, TIKTUK_PER_PORSI = 2, 2, 1
 
 # stok awal (pcs)
 STOK_AWAL = {"baso_aci_original_pcs": 1000, "baso_aci_ayam_pcs": 1000, "baso_aci_keju_pcs": 1000,
-             "cuangki_lidah_pcs": 4200, "cuangki_tahu_pcs": 1000, "tiktuk_cikur_pcs": 500}
+             "cuangki_lidah_pcs": 4200, "cuangki_tahu_pcs": 1000, "tiktuk_cikur_pcs": 500,
+             # bahan utama tambahan: stok awal ASUMSI TIM (belum ada data dari owner)
+             "baso_rangu_pcs": 600, "baso_urat_pcs": 600, "pangsit_pcs": 400}
+
+# pemakaian bahan tambahan per porsi menu signature (ASUMSI TIM, pcs per porsi)
+RECIPE_EXTRA = {
+    "Baso Rangu Komplit": {"baso_rangu_pcs": 3},
+    "Baso Urat Komplit": {"baso_urat_pcs": 3},
+    "Baso Rangu Dan Urat": {"baso_rangu_pcs": 2, "baso_urat_pcs": 2},
+    "Baso Campur": {"baso_rangu_pcs": 2, "baso_urat_pcs": 2},
+    "Baso Full Rangu": {"baso_rangu_pcs": 6},
+    "Baso Full Urat": {"baso_urat_pcs": 6},
+    "Paket Lengkap": {"baso_rangu_pcs": 2, "baso_urat_pcs": 2, "pangsit_pcs": 2},
+    "Pangsit Kuah": {"pangsit_pcs": 4},
+}
 RESTOCK_THRESHOLD = 0.15   # asumsi tim
 RESTOCK_MISS_P = 0.35      # peluang restock telat per kejadian restock (asumsi tim)
 
 # ============================ MENU ============================
 # (nama, kategori, harga, bobot_pilih)
-MAIN = [
-    ("Baso Aci Komplit", "Menu Utama", 17000, 35), ("Baso Rangu Komplit", "Menu Utama", 17000, 4),
-    ("Baso Urat Komplit", "Menu Utama", 17000, 4), ("Baso Rangu Dan Urat", "Menu Utama", 17000, 3),
-    ("Baso Campur", "Menu Utama", 18000, 4), ("Baso Full Rangu", "Menu Utama", 20000, 2),
-    ("Baso Full Urat", "Menu Utama", 20000, 2), ("Paket Lengkap", "Menu Utama", 20000, 3),
-    ("Bihun Komplit", "Menu Utama", 18000, 2), ("Pangsit Kuah", "Menu Utama", 17000, 2),
-    ("Cireng Kuah", "Menu Utama", 16000, 2), ("Baso Tahu Kuah", "Menu Utama", 17000, 2),
-    ("Ramen Classic", "Menu Utama", 17000, 2), ("Indomie Soto / Ayam Bawang", "Menu Utama", 8000, 3),
-    ("Indomie Goreng", "Menu Utama", 9000, 3), ("Mie Tek Tek Kuah / Goreng", "Menu Utama", 16000, 3),
+MAIN = [  # menu utama dominan (~84% pilihan), kategori lain hanya sebagian kecil menu (permintaan ketua)
+    ("Baso Aci Komplit", "Menu Utama", 17000, 35), ("Baso Rangu Komplit", "Menu Utama", 17000, 8),
+    ("Baso Urat Komplit", "Menu Utama", 17000, 8), ("Baso Rangu Dan Urat", "Menu Utama", 17000, 5),
+    ("Baso Campur", "Menu Utama", 18000, 7), ("Baso Full Rangu", "Menu Utama", 20000, 3),
+    ("Baso Full Urat", "Menu Utama", 20000, 3), ("Paket Lengkap", "Menu Utama", 20000, 5),
+    ("Bihun Komplit", "Menu Utama", 18000, 3), ("Pangsit Kuah", "Menu Utama", 17000, 4),
+    ("Cireng Kuah", "Menu Utama", 16000, 3), ("Baso Tahu Kuah", "Menu Utama", 17000, 3),
+    ("Ramen Classic", "Menu Utama", 17000, 3), ("Indomie Soto / Ayam Bawang", "Menu Utama", 8000, 4),
+    ("Indomie Goreng", "Menu Utama", 9000, 4), ("Mie Tek Tek Kuah / Goreng", "Menu Utama", 16000, 4),
     ("Seblak Original", "Seblak", 15000, 3), ("Seblak Baso", "Seblak", 18000, 3),
-    ("Seblak Cireng", "Seblak", 18000, 2), ("Seblak Ceker", "Seblak", 18000, 2),
-    ("Seblak Tulang", "Seblak", 18000, 2), ("Seblak Batagor", "Seblak", 18000, 2),
-    ("Seblak Seafood", "Seblak", 20000, 2), ("Seblak Campur", "Seblak", 25000, 2),
+    ("Seblak Campur", "Seblak", 25000, 2),
     ("Nasi Goreng Classic", "Paket Nasi", 16000, 3), ("Nasi Ayam Penyet / Goreng", "Paket Nasi", 23000, 4),
-    ("Nasi Cumi Asin", "Paket Nasi", 22000, 2), ("Nasi Peda Asin", "Paket Nasi", 22000, 2),
-    ("Ayam Goreng (tanpa nasi)", "Paket Nasi", 15000, 2),
     ("Pecak Pindang", "Menu Baru", 15000, 2), ("Nasi Komplit Pindang Goreng", "Menu Baru", 23000, 2),
-    ("Chicken Wings (Isi 6 potong)", "Menu Baru", 23000, 2),
 ]
 SNACK = [
-    ("Tahu Cirawit", 16000), ("Kentang Goreng", 15000), ("Cimol Mozarella", 15000), ("Tahu Walik", 16000),
-    ("Pangsit Goreng", 17000), ("Sosis Goreng", 16000), ("Cireng Goreng", 16000), ("Basreng Chili Oil", 16000),
-    ("Basreng Cobek", 16000), ("Siomay Goreng", 16000), ("Mix Platter", 25000), ("Pempek", 16000),
-    ("Pisang Brown Sugar", 18000), ("Pisang Bakar Coklat Keju", 18000),
+    ("Tahu Cirawit", 16000), ("Kentang Goreng", 15000), ("Cireng Goreng", 16000),
+    ("Siomay Goreng", 16000), ("Pempek", 16000),
 ]
+DRINK_P = 0.85   # peluang pesanan non-promo menyertakan minuman (asumsi tim)
 DRINK = [  # nama, harga, bobot
     ("Mineral", 5000, 8), ("Teh Tawar Panas / Es", 4000, 6), ("Teh Manis Panas / Es", 6000, 25),
     ("Lemon Tea", 10000, 7), ("Es Jelly", 12000, 4), ("Jeruk Peras Panas / Es", 12000, 6),
@@ -89,7 +100,8 @@ TOPPING = [
     ("Baso Aci Ayam", 2000, 8, "baso_aci_ayam_pcs"), ("Baso Aci Gajih", 2000, 6, "baso_aci_original_pcs"),
     ("Baso Aci Keju", 2000, 8, "baso_aci_keju_pcs"), ("Cuangki Lidah", 1500, 6, "cuangki_lidah_pcs"),
     ("Cuangki Tahu", 1500, 5, "cuangki_tahu_pcs"), ("Tiktuk Cikur", 1500, 5, "tiktuk_cikur_pcs"),
-    ("Baso Rangu", 2500, 4, None), ("Baso Urat", 2500, 4, None), ("Baso Urat Besar", 6000, 2, None),
+    ("Baso Rangu", 2500, 4, "baso_rangu_pcs"), ("Baso Urat", 2500, 4, "baso_urat_pcs"),
+    ("Baso Urat Besar", 6000, 2, None),
     ("Dumpling Keju / Ayam", 4000, 2, None), ("Chikuwa", 4000, 2, None), ("Batagor Mini", 4000, 2, None),
     ("Telur Rebus", 5000, 3, None), ("Telur Ceplok", 6000, 3, None), ("Telur Dadar", 7000, 3, None),
     ("Jamur Enoki", 5000, 2, None), ("Mie Telur", 3000, 3, None), ("Mie Gelas", 3000, 2, None),
@@ -98,6 +110,13 @@ TOPPING = [
 ]
 PROMO_TEH = {"Pecak Pindang", "Nasi Komplit Pindang Goreng"}
 STOCK_COLS = list(STOK_AWAL.keys())
+
+# ID tetap (single source of truth, disepakati dengan tim FS): menu_id urut MAIN, SNACK, DRINK, TOPPING;
+# bahan_id urut STOK_AWAL. Tidak memakai RNG, jadi tidak mengubah isi data.
+_MENU_NAMES = ([m[0] for m in MAIN] + [x[0] for x in SNACK] + [x[0] for x in DRINK]
+               + [f"Topping {t[0]}" for t in TOPPING])
+MENU_ID = {n: f"M{i:03d}" for i, n in enumerate(dict.fromkeys(_MENU_NAMES), start=1)}
+BAHAN_ID = {c.replace("_pcs", ""): f"B{i:02d}" for i, c in enumerate(STOCK_COLS, start=1)}
 
 rng = np.random.default_rng(SEED)
 
@@ -128,8 +147,7 @@ def make_row(order_id, ts, channel, nama, kategori, qty, harga, stok=None, disko
 
 
 def baso_komplit_usage(qty):
-    u = {"cuangki_lidah_pcs": 0, "cuangki_tahu_pcs": 0, "tiktuk_cikur_pcs": 0,
-         "baso_aci_original_pcs": 0, "baso_aci_ayam_pcs": 0, "baso_aci_keju_pcs": 0}
+    u = {c: 0 for c in STOCK_COLS}
     for _ in range(qty):
         split = rng.permutation(SPLIT_BASO)
         for col, n in zip(["baso_aci_original_pcs", "baso_aci_ayam_pcs", "baso_aci_keju_pcs"], split):
@@ -153,13 +171,18 @@ def gen_order(order_id, ts):
                 used.add(m[0])
                 break
         qty = 1 if rng.random() < 0.9 else 2
-        stok = baso_komplit_usage(qty) if m[0] == "Baso Aci Komplit" else None
+        if m[0] == "Baso Aci Komplit":
+            stok = baso_komplit_usage(qty)
+        elif m[0] in RECIPE_EXTRA:
+            stok = {c: n * qty for c, n in RECIPE_EXTRA[m[0]].items()}
+        else:
+            stok = None
         rows.append(make_row(order_id, ts, ch, m[0], m[1], qty, m[2], stok))
         if m[0] in PROMO_TEH:
             promo = True
     if promo:
         rows.append(make_row(order_id, ts, ch, "Teh Manis Panas / Es", "Minuman", 1, 6000, diskon=6000))
-    elif rng.random() < 0.55:
+    elif rng.random() < DRINK_P:
         d = pick(DRINK, [x[2] for x in DRINK])
         rows.append(make_row(order_id, ts, ch, d[0], "Minuman", 1, d[1]))
     if rng.random() < 0.25:
@@ -198,7 +221,8 @@ def gen_transactions():
                 r["metode_bayar"] = metode
             rows.extend(new)
     df = pd.DataFrame(rows)
-    front = ["order_id", "timestamp", "tanggal", "hari", "is_weekend", "jam", "menu", "kategori", "qty",
+    df.insert(df.columns.get_loc("menu"), "menu_id", df["menu"].map(MENU_ID))
+    front = ["order_id", "timestamp", "tanggal", "hari", "is_weekend", "jam", "menu_id", "menu", "kategori", "qty",
              "harga_satuan", "diskon", "subtotal", "channel", "metode_bayar"]
     return df[front + STOCK_COLS]
 
@@ -230,13 +254,21 @@ def simulate_stock(df):
                         "restock_masuk": int(restock), "pemakaian": pakai, "stok_akhir_hari": int(akhir),
                         "stok_habis": int(kurang > 0), "kekurangan_pcs": int(kurang)})
             stok[c] = akhir
-    return pd.DataFrame(out)
+    res = pd.DataFrame(out)
+    res.insert(res.columns.get_loc("bahan"), "bahan_id", res["bahan"].map(BAHAN_ID))
+    res.insert(res.columns.get_loc("bahan") + 1, "satuan", "pcs")
+    return res
 
 
 if __name__ == "__main__":
     trx = gen_transactions()
     stk = simulate_stock(trx)
-    trx.to_csv("data/transaksi.csv", index=False)
-    stk.to_csv("data/stok_harian.csv", index=False)
+    trx.to_csv(OUT_DIR / "transaksi.csv", index=False)
+    stk.to_csv(OUT_DIR / "stok_harian.csv", index=False)
+    # tabel referensi ID untuk tim FS
+    ref_menu = trx[["menu_id", "menu", "kategori"]].drop_duplicates().sort_values("menu_id")
+    ref_menu.to_csv(OUT_DIR / "ref_menu.csv", index=False)
+    pd.DataFrame({"bahan_id": list(BAHAN_ID.values()), "bahan": list(BAHAN_ID.keys()),
+                  "satuan": "pcs", "stok_awal": [STOK_AWAL[c] for c in STOCK_COLS]}).to_csv(OUT_DIR / "ref_bahan.csv", index=False)
     print("transaksi.csv :", trx.shape, "| pesanan:", trx["order_id"].nunique())
     print("stok_harian.csv:", stk.shape)

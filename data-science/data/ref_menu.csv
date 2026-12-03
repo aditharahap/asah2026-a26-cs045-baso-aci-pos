@@ -1,0 +1,74 @@
+menu_id,menu,kategori
+M001,Baso Aci Komplit,Menu Utama
+M002,Baso Rangu Komplit,Menu Utama
+M003,Baso Urat Komplit,Menu Utama
+M004,Baso Rangu Dan Urat,Menu Utama
+M005,Baso Campur,Menu Utama
+M006,Baso Full Rangu,Menu Utama
+M007,Baso Full Urat,Menu Utama
+M008,Paket Lengkap,Menu Utama
+M009,Bihun Komplit,Menu Utama
+M010,Pangsit Kuah,Menu Utama
+M011,Cireng Kuah,Menu Utama
+M012,Baso Tahu Kuah,Menu Utama
+M013,Ramen Classic,Menu Utama
+M014,Indomie Soto / Ayam Bawang,Menu Utama
+M015,Indomie Goreng,Menu Utama
+M016,Mie Tek Tek Kuah / Goreng,Menu Utama
+M017,Seblak Original,Seblak
+M018,Seblak Baso,Seblak
+M019,Seblak Campur,Seblak
+M020,Nasi Goreng Classic,Paket Nasi
+M021,Nasi Ayam Penyet / Goreng,Paket Nasi
+M022,Pecak Pindang,Menu Baru
+M023,Nasi Komplit Pindang Goreng,Menu Baru
+M024,Tahu Cirawit,Camilan
+M025,Kentang Goreng,Camilan
+M026,Cireng Goreng,Camilan
+M027,Siomay Goreng,Camilan
+M028,Pempek,Camilan
+M029,Mineral,Minuman
+M030,Teh Tawar Panas / Es,Minuman
+M031,Teh Manis Panas / Es,Minuman
+M032,Lemon Tea,Minuman
+M033,Es Jelly,Minuman
+M034,Jeruk Peras Panas / Es,Minuman
+M035,Teh Tarik Panas / Es,Minuman
+M036,Good Day Freeze,Minuman
+M037,Good Day Mocacinno Panas / Es,Minuman
+M038,Good Day Cappucinno Panas / Es,Minuman
+M039,Milo Panas / Es,Minuman
+M040,Red Velvet Milkshake,Minuman
+M041,Taro Milkshake,Minuman
+M042,Greentea Milkshake,Minuman
+M043,Teh Jus,Minuman
+M044,Nutrisari,Minuman
+M045,Jasjus Anggur,Minuman
+M046,Kukubima / Extrajoss,Minuman
+M047,Kukubima / Extrajoss Susu,Minuman
+M048,Kopi Kapal Api / ABC / Oplet,Minuman
+M049,Pop Ice,Minuman
+M050,Topping Baso Aci Ayam,Topping
+M051,Topping Baso Aci Gajih,Topping
+M052,Topping Baso Aci Keju,Topping
+M053,Topping Cuangki Lidah,Topping
+M054,Topping Cuangki Tahu,Topping
+M055,Topping Tiktuk Cikur,Topping
+M056,Topping Baso Rangu,Topping
+M057,Topping Baso Urat,Topping
+M058,Topping Baso Urat Besar,Topping
+M059,Topping Dumpling Keju / Ayam,Topping
+M060,Topping Chikuwa,Topping
+M061,Topping Batagor Mini,Topping
+M062,Topping Telur Rebus,Topping
+M063,Topping Telur Ceplok,Topping
+M064,Topping Telur Dadar,Topping
+M065,Topping Jamur Enoki,Topping
+M066,Topping Mie Telur,Topping
+M067,Topping Mie Gelas,Topping
+M068,Topping Bihun,Topping
+M069,Topping Ceker,Topping
+M070,Topping Tulang,Topping
+M071,Topping Cireng,Topping
+M072,Topping Sosis Besar,Topping
+M073,Topping Tetelan,Topping
