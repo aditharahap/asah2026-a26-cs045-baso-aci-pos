@@ -73,5 +73,3 @@ Tidak semua item menu muncul di transaksi: menu utama dibuat dominan, dan hanya 
 ```bash
 python data-science/scripts/generate_dummy.py
 ```
-
-Semua parameter asumsi berada pada blok `ASUMSI` di bagian atas script. Jika UMKM atau tim memberikan angka yang lebih akurat, ubah nilainya di sana lalu jalankan ulang.
