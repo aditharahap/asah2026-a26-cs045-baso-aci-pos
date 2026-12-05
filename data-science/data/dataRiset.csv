@@ -1,0 +1,201 @@
+platform,hari,tanggal,jam,tipe_hari,presisi_waktu,rating,menu_dipesan,tema,sentimen,catatan
+GoFood,Selasa,2021-12-28,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak,"Kepuasan Rasa, Kuah & Layanan",Positif,"Porsi pas, tulang rangu dan kuahnya enak"
+GoFood,Selasa,2022-01-04,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak,"Kepuasan Rasa, Kuah & Layanan",Positif,Saran tambahan extra telor agar lebih enak
+GoFood,Rabu,2022-01-05,,Weekday,Tanggal Eksak (Tanpa Jam),4.0,Baso Aci Komplit - Frozen,"Kepuasan Rasa, Kuah & Layanan",Positif,Kuah bocinya pas dan enak
+GoFood,Jumat,2022-01-07,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak,"Kepuasan Rasa, Kuah & Layanan",Positif,"Baru tahu toko ini, enak banget, kapan-kapan beli lagi"
+GoFood,Jumat,2022-01-14,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Full Tulang Rangu - Masak,"Kepuasan Rasa, Kuah & Layanan",Positif,Seenak itu banget
+GoFood,Senin,2022-01-17,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Baso Tulang Rangu Komplit - Masak, Baso Urat Komplit - Frozen, Baso Tahu Goreng - Frozen","Kepuasan Rasa, Kuah & Layanan",Positif,"Baso acinya agak terlalu kenyal, tapi baso tulang rangu dan kuahnya enak"
+GoFood,Sabtu,2022-01-22,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,"Baso Aci Komplit - Frozen, Baso Aci Komplit - Masak, Es Jelly","Kepuasan Rasa, Kuah & Layanan",Positif,"Baso aci & kuah enak, ada isian keju, tersedia kemasan frozen untuk stok suami"
+GoFood,Selasa,2022-02-01,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak,"Kepuasan Rasa, Kuah & Layanan",Positif,"Beli kedua kali karena enak, saran pakai tempat selain plastik"
+GoFood,Sabtu,2022-02-12,,Weekend,Tanggal Eksak (Tanpa Jam),3.0,Baso Tulang Rangu Komplit - Masak,Keluhan Umum,Negatif,Pesan baso tulang rangu yang datang baso aci biasa tanpa konfirmasi
+GoFood,Jumat,2022-02-18,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Full Tulang Rangu - Masak,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak sedap tidak enek
+GoFood,Sabtu,2022-02-19,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,"Baso Aci Komplit - Masak, Baso Urat Komplit - Masak",Item / Topping / Alat Makan Tertinggal,Negatif,Komplain bakso campur tidak ada tahunya (admin balas tahu cuanki disatukan di kuah)
+GoFood,Sabtu,2022-02-19,,Weekend,Tanggal Eksak (Tanpa Jam),4.0,"Baso Tahu Kuah - Masak, Baso Full Tulang Rangu - Masak",Porsi / Ukuran / Harga,Campuran,Harganya dinilai agak mahal
+GoFood,Selasa,2022-02-22,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak,"Kepuasan Rasa, Kuah & Layanan",Positif,Dapat extra pilus gratis meski tidak beli
+GoFood,Rabu,2022-03-23,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak,"Kepuasan Rasa, Kuah & Layanan",Positif,"Baso aci paling enak di Cileungsi, kuah rempah wangi dan bahan fresh"
+GoFood,Selasa,2022-04-12,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Baso Aci Komplit - Masak, Baso Tulang Rangu Komplit - Masak","Kepuasan Rasa, Kuah & Layanan",Positif,"Langganan setia, rasa selalu endul"
+GoFood,Selasa,2022-04-12,,Weekday,Tanggal Eksak (Tanpa Jam),2.0,"Samyang Classic - Masak, Baso Tulang Rangu Komplit - Masak",Salah Varian / Tidak Sesuai Pesanan,Negatif,"Baso aci enak, tapi menu Samyang yang datang mie berbeda"
+GoFood,Rabu,2022-04-20,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget
+GoFood,Sabtu,2022-04-23,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak,"Kepuasan Rasa, Kuah & Layanan",Positif,Bakso aci mantap
+GoFood,Rabu,2022-05-11,,Weekday,Tanggal Eksak (Tanpa Jam),2.0,Baso Tulang Rangu Komplit - Masak,Item / Topping / Alat Makan Tertinggal,Negatif,Sudah minta tambahan boci & cuanki tahu tapi tidak ada sama sekali
+GoFood,Rabu,2022-05-11,,Weekday,Tanggal Eksak (Tanpa Jam),3.0,"Baso Aci Komplit - Frozen, Tahu Walik - Masak, Baso Tahu Goreng - Frozen",Kualitas Rasa / Tekstur / QC,Negatif,Tahu waliknya terlalu asin
+GoFood,Jumat,2022-05-13,,Weekday,Tanggal Eksak (Tanpa Jam),4.0,"Baso Tulang Rangu Komplit - Masak, Baso Full Tulang Rangu - Masak, Samyang Classic - Frozen","Kepuasan Rasa, Kuah & Layanan",Positif,Saran foto Samyang Classic frozen dibedakan dengan yang masak
+GoFood,Jumat,2022-05-27,,Weekday,Tanggal Eksak (Tanpa Jam),4.0,Baso Full Tulang Rangu - Masak,"Kepuasan Rasa, Kuah & Layanan",Positif,"Mengira langsung dapat topping lengkap, tapi kuah segar dan enak"
+GoFood,Kamis,2022-06-02,,Weekday,Tanggal Eksak (Tanpa Jam),4.0,"Baso Aci Komplit - Masak/Matang, Es Jelly, Teh Tarik Susu",Porsi / Ukuran / Harga,Campuran,Kuahnya kurang nonjok sedikit
+GoFood,Kamis,2022-06-02,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Baso Aci Komplit - Frozen/Beku, Baso Tulang Rangu Komplit - Frozen/Beku, Cuanki Classic - Frozen/Beku, Pangsit Ayam Classic - Frozen/Beku","Kepuasan Rasa, Kuah & Layanan",Positif,Tiap minggu selalu stok varian frozen
+GoFood,Kamis,2022-06-16,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Baso Aci Komplit - Masak/Matang, Baso Tulang Rangu Komplit - Frozen/Beku","Kepuasan Rasa, Kuah & Layanan",Positif,Baso acinya enak
+GoFood,Rabu,2022-07-06,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Baso Aci Komplit - Masak/Matang, Baso Aci Jeletet - Frozen/Beku",Salah Varian / Tidak Sesuai Pesanan,Negatif,"Enak, tapi pesan jeletet frozen yang dikirim matang"
+GoFood,Selasa,2022-07-12,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget
+GoFood,Sabtu,2022-07-16,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget apalagi ditambah telur
+GoFood,Selasa,2022-08-09,,Weekday,Tanggal Eksak (Tanpa Jam),4.0,"Baso Aci Komplit - Masak/Matang, Baso Aci Komplit - Frozen/Beku",Kualitas Rasa / Tekstur / QC,Campuran,"Kuah & bumbu enak, tapi baso acinya terlalu alot"
+GoFood,Rabu,2022-08-10,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Baso Tulang Rangu Komplit - Masak/Matang, Pangsit Ayam Classic - Masak/Matang","Kepuasan Rasa, Kuah & Layanan",Positif,"Enak, baso aci mozarellanya juga enak"
+GoFood,Sabtu,2022-08-13,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak/Matang,Porsi / Ukuran / Harga,Campuran,"Kuahnya enak, cuma porsinya sedikit"
+GoFood,Senin,2022-08-15,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,"Mantap, sudah 3 kali beli"
+GoFood,Rabu,2022-08-17,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,"Mantap, sudah sering beli"
+GoFood,Rabu,2022-08-24,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,"Enak banget, minta promo Gojek diperbanyak"
+GoFood,Minggu,2022-08-28,,Weekend,Tanggal Eksak (Tanpa Jam),3.0,"Baso Aci Komplit - Masak/Matang, Baso Tulang Rangu Komplit - Masak/Matang",Kualitas Rasa / Tekstur / QC,Negatif,Sampai dingin karena pengiriman lama
+GoFood,Selasa,2022-08-30,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Baso Tulang Rangu Komplit - Masak/Matang, Baso Tulang Rangu Komplit - Frozen/Beku",Item / Topping / Alat Makan Tertinggal,Negatif,Kuah belum ada yang mengalahkan di Cileungsi
+GoFood,Rabu,2022-09-07,,Weekday,Tanggal Eksak (Tanpa Jam),4.0,Baso Tulang Rangu Komplit - Masak/Matang,Kualitas Rasa / Tekstur / QC,Campuran,"Enak banget tapi agak terlalu asin, saran kuah ditambah"
+GoFood,Jumat,2022-09-16,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget
+GoFood,Selasa,2022-10-25,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Mantap baso acinya
+GoFood,Rabu,2022-11-02,,Weekday,Tanggal Eksak (Tanpa Jam),2.0,Baso Tulang Rangu Komplit - Masak/Matang,Item / Topping / Alat Makan Tertinggal,Negatif,Beli alat makan (mangkok & sendok) Rp5.000 tapi tidak dikirim
+GoFood,Jumat,2022-11-04,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget jadi ketagihan
+GoFood,Minggu,2022-11-06,,Weekend,Tanggal Eksak (Tanpa Jam),4.0,Baso Tulang Rangu Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,"Enak, tapi tidak dapat sukro cikur padahal sepaket"
+GoFood,Senin,2022-11-07,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak/Matang,Item / Topping / Alat Makan Tertinggal,Negatif,"Enak, sayang tiktuknya tidak ada"
+GoFood,Selasa,2022-11-08,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,"Baso aci terenak, dijamin ketagihan"
+GoFood,Kamis,2022-11-24,,Weekday,Tanggal Eksak (Tanpa Jam),1.0,Baso Tulang Rangu Komplit - Masak/Matang,Item / Topping / Alat Makan Tertinggal,Negatif,Tiktuk tidak dikasih padahal sudah nambah jadi 2
+GoFood,Jumat,2022-12-02,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget bakal beli lagi
+GoFood,Rabu,2022-12-07,,Weekday,Tanggal Eksak (Tanpa Jam),2.0,Baso Tulang Rangu Komplit - Masak/Matang,Item / Topping / Alat Makan Tertinggal,Negatif,"Sudah 2 kali ketinggalan: kemarin topping, sekarang bubuk cabe tidak ada"
+GoFood,Sabtu,2022-12-17,,Weekend,Tanggal Eksak (Tanpa Jam),3.0,Baso Aci Komplit - Masak/Matang,Item / Topping / Alat Makan Tertinggal,Negatif,Bayar Rp5.000 alat makan satu set tapi tidak ada sendoknya
+GoFood,Jumat,2022-12-23,,Weekday,Tanggal Eksak (Tanpa Jam),4.0,Baso Aci Komplit - Masak/Matang,Kualitas Rasa / Tekstur / QC,Campuran,Ada beberapa boci yang kurang matang
+GoFood,Selasa,2023-01-10,,Weekday,Tanggal Eksak (Tanpa Jam),1.0,"Baso Full Tulang Rangu - Masak/Matang, Baso Tahu Goreng - Masak/Matang",Item / Topping / Alat Makan Tertinggal,Negatif,"Pesan 2 baso 1 baso tahu goreng, tapi 1 baso tidak ada"
+GoFood,Selasa,2023-01-10,,Weekday,Tanggal Eksak (Tanpa Jam),3.0,Baso Aci Komplit - Masak/Matang,Item / Topping / Alat Makan Tertinggal,Negatif,Beli mangkok dan sendok Rp5.000 tapi tidak dikasih
+GoFood,Senin,2023-01-23,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,Item / Topping / Alat Makan Tertinggal,Negatif,Pesanan kurang lengkap tapi rasa tetap oke
+GoFood,Jumat,2023-02-03,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Full Tulang Rangu - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Kuahnya gurih segar banget
+GoFood,Senin,2023-02-06,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,"Enak segar, lebih mantap kalau kuah lebih strong"
+GoFood,Kamis,2023-02-09,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Baso Aci Komplit - Masak/Matang, Baso Tulang Rangu Komplit - Masak/Matang","Kepuasan Rasa, Kuah & Layanan",Positif,"Boci kenyal pas, tulang rangu terasa"
+GoFood,Senin,2023-02-13,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Baso Aci Komplit - Masak/Matang, Baso Tulang Rangu Komplit - Masak/Matang, Baso Full Tulang Rangu - Masak/Matang","Kepuasan Rasa, Kuah & Layanan",Positif,Sering beli dan rasa selalu enak
+GoFood,Sabtu,2023-02-18,,Weekend,Tanggal Eksak (Tanpa Jam),2.0,Baso Aci Komplit - Masak/Matang,Kualitas Rasa / Tekstur / QC,Negatif,Tidak dapat cuanki lidah 2 pcs sesuai deskripsi & kuah asin
+GoFood,Senin,2023-02-20,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Full Tulang Rangu - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget
+GoFood,Selasa,2023-02-21,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget apalagi boci kejunya
+GoFood,Kamis,2023-03-09,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget apalagi boci kejunya (repeat order)
+GoFood,Minggu,2023-03-26,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,Item / Topping / Alat Makan Tertinggal,Negatif,Boci favorit tidak ada tandingan
+GoFood,Jumat,2023-03-31,,Weekday,Tanggal Eksak (Tanpa Jam),3.0,"Baso Aci Komplit - Masak/Matang, Cuanki Classic - Masak/Matang",Kualitas Rasa / Tekstur / QC,Negatif,"Rasanya beda, enakan dulu"
+GoFood,Rabu,2023-04-12,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,"Enak, apalagi kalau ada cekernya seperti dulu"
+GoFood,Rabu,2023-04-19,,Weekday,Tanggal Eksak (Tanpa Jam),1.0,"Baso Aci Komplit - Masak/Matang, Es Teh Manis",Salah Varian / Tidak Sesuai Pesanan,Negatif,Tidak sesuai dengan pesanan
+GoFood,Selasa,2023-04-25,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget
+GoFood,Senin,2023-05-08,,Weekday,Tanggal Eksak (Tanpa Jam),3.0,Baso Aci Komplit - Masak/Matang,Keluhan Umum,Negatif,Lebih enak kalau dikasih cabe bubuk
+GoFood,Selasa,2023-05-23,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,Kualitas Rasa / Tekstur / QC,Campuran,Cabe bubuknya terasa pahit
+GoFood,Rabu,2023-05-24,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Baso aci mozarellanya sangat disukai
+GoFood,Kamis,2023-05-25,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Paket Lengkap - Masak/Matang, Samyang Classic - Masak/Matang","Kepuasan Rasa, Kuah & Layanan",Positif,"Langganan, selalu enak"
+GoFood,Jumat,2023-06-02,,Weekday,Tanggal Eksak (Tanpa Jam),3.0,"Baso Tulang Rangu Komplit - Masak/Matang, Baso Aci Komplit - Masak/Matang",Kualitas Rasa / Tekstur / QC,Negatif,Rasanya dinilai tidak seperti dulu
+GoFood,Kamis,2023-06-08,,Weekday,Tanggal Eksak (Tanpa Jam),1.0,"Cireng Kuah Pedas - Frozen/Beku, Baso Full Tulang Rangu - Masak/Matang, Teh Tarik Susu, Baso Aci Jeletet - Masak/Matang, Es Teh Manis",Item / Topping / Alat Makan Tertinggal,Negatif,Cireng kuahnya tidak ada dalam paket
+GoFood,Kamis,2023-06-08,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Samyang Classic - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget tapi pedas sekali
+GoFood,Sabtu,2023-06-17,,Weekend,Tanggal Eksak (Tanpa Jam),3.0,Baso Tulang Rangu Komplit - Masak/Matang (x2),Item / Topping / Alat Makan Tertinggal,Negatif,Tidak ada cuanki tahunya
+GoFood,Minggu,2023-07-16,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,"Paket Lengkap - Masak/Matang, Cireng Kuah Pedas - Masak/Matang","Kepuasan Rasa, Kuah & Layanan",Positif,Tidak pernah tidak enak
+GoFood,Rabu,2023-07-19,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Paket Lengkap - Masak/Matang, Baso Tulang Rangu Komplit - Masak/Matang","Kepuasan Rasa, Kuah & Layanan",Positif,"Enak, segar, pas di lidah"
+GoFood,Rabu,2023-08-30,,Weekday,Tanggal Eksak (Tanpa Jam),4.0,"Baso Aci Komplit - Masak/Matang, Baso Tulang Rangu Komplit - Masak/Matang, Baso Tahu Goreng - Masak/Matang, Es Teh Manis",Porsi / Ukuran / Harga,Campuran,Rasa enak tapi porsi terlalu sedikit untuk harganya
+GoFood,Rabu,2023-09-20,,Weekday,Tanggal Eksak (Tanpa Jam),4.0,Baso Full Tulang Rangu - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Porsinya lumayan
+GoFood,Senin,2023-12-04,,Weekday,Tanggal Eksak (Tanpa Jam),3.0,Baso Aci Komplit - Masak/Matang,Item / Topping / Alat Makan Tertinggal,Negatif,"Kurang teliti, tidak ada cuanki tahunya satupun"
+GoFood,Kamis,2023-12-07,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Saran jeruk nipis dipotongkan dari kedai
+GoFood,Jumat,2024-01-12,,Weekday,Tanggal Eksak (Tanpa Jam),2.0,Baso Aci Komplit - Masak/Matang,Salah Varian / Tidak Sesuai Pesanan,Negatif,Pesan tambahan tiktuk malah diganti mie & sosis tanpa konfirmasi
+GoFood,Sabtu,2024-01-27,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,"Full Baso Urat Daging Sapi Classic - Masak/Matang, Paket Lengkap - Masak/Matang","Kepuasan Rasa, Kuah & Layanan",Positif,Urat sapi paling enak no 1 dan porsinya banyak mengenyangkan
+GoFood,Senin,2024-02-19,,Weekday,Tanggal Eksak (Tanpa Jam),3.0,Baso Aci Komplit - Masak/Matang,Keluhan Umum,Negatif,Tidak dapat cuanki lidah
+GoFood,Sabtu,2024-03-02,,Weekend,Tanggal Eksak (Tanpa Jam),4.0,Baso Tulang Rangu Komplit - Masak/Matang,Kualitas Rasa / Tekstur / QC,Campuran,"Rasa enak, saran jangan dimasak terlalu matang agar tidak lembek"
+GoFood,Sabtu,2024-03-16,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Bakso aci polos dan kejunya enak dengan bubuk cabe
+GoFood,Senin,2024-03-25,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Baso Full Tulang Rangu - Masak/Matang, Baso Aci Komplit - Masak/Matang, Tahu Walik - Masak/Matang, Cireng Kuah Pedas - Masak/Matang","Kepuasan Rasa, Kuah & Layanan",Positif,Tahu waliknya enak
+GoFood,Minggu,2024-04-28,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,"Baso Tulang Rangu Komplit - Masak/Matang, Baso Aci Komplit - Masak/Matang","Kepuasan Rasa, Kuah & Layanan",Positif,"Langganan dari sebelum viral, rasa tetap endul"
+GoFood,Rabu,2024-05-08,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Full Baso Urat Daging Sapi Classic - Masak/Matang, Paket Lengkap - Masak/Matang","Kepuasan Rasa, Kuah & Layanan",Positif,"Porsi mengenyangkan, cabe dipisah pedas nampol"
+GoFood,Jumat,2024-05-17,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Full Baso Urat Daging Sapi Classic - Masak/Matang, Baso Full Tulang Rangu - Masak/Matang","Kepuasan Rasa, Kuah & Layanan",Positif,Boci langganan bikin ketagihan
+GoFood,Rabu,2024-05-29,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Komplit - Masak/Matang,Porsi / Ukuran / Harga,Campuran,"Kuah segar pedas gurih, sayang bocinya sedikit"
+GoFood,Selasa,2024-06-04,,Weekday,Tanggal Eksak (Tanpa Jam),3.0,Baso Tahu Kuah - Masak/Matang,Keluhan Umum,Negatif,Saran pakai kemasan styrofoam/mangkok yang sesuai
+GoFood,Rabu,2024-06-26,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Cuanki Classic - Masak/Matang, Baso Aci Komplit - Masak/Matang, Basreng Kocok","Kepuasan Rasa, Kuah & Layanan",Positif,Baso aci terenak yang pernah dimakan
+GoFood,Minggu,2024-08-11,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,"Seblak Cireng, Es Teh Manis",Kualitas Rasa / Tekstur / QC,Campuran,"Repeat order karena enak, tapi kali ini lupa dikasih penyedap rasa"
+GoFood,Sabtu,2024-09-28,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,Baso Tulang Rangu Komplit - Masak/Matang,"Kepuasan Rasa, Kuah & Layanan",Positif,Kuah sedap segar 10000/10
+GoFood,Jumat,2024-10-11,,Weekday,Tanggal Eksak (Tanpa Jam),1.0,Baso Tulang Rangu Komplit - Masak/Matang,Item / Topping / Alat Makan Tertinggal,Negatif,"Porsi cuma 3 butir bakso, tempat makan & sendok tidak dikasih"
+GoFood,Minggu,2024-11-24,,Weekend,Tanggal Eksak (Tanpa Jam),3.0,Pangsit Ayam Kuah,Keluhan Umum,Negatif,Kulit pangsit lebih tebal daripada isian ayamnya
+GoFood,Minggu,2025-03-02,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,"Baso Tahu Kuah - Masak/Matang, Full Baso Urat Daging Sapi Classic - Masak/Matang","Kepuasan Rasa, Kuah & Layanan",Positif,"Sudah mantul, saran tambah opsi soun/mie"
+GoFood,Kamis,2025-04-03,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Baso Aci Komplit - Masak/Matang, Baso Tahu Kuah - Masak/Matang","Kepuasan Rasa, Kuah & Layanan",Positif,Puas dan enak
+GoFood,Sabtu,2025-04-05,,Weekend,Tanggal Eksak (Tanpa Jam),3.0,"Cireng Kuah Pedas - Masak/Matang, Seblak Original, Baso Tahu Goreng - Masak/Matang",Porsi / Ukuran / Harga,Negatif,"Cirengnya keras, tahu bakso porsinya sedikit"
+GoFood,Minggu,2025-05-11,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,"Basreng Kocok, Baso Tulang Rangu Komplit - Masak/Matang","Kepuasan Rasa, Kuah & Layanan",Positif,"Langganan, rasa masih konsisten dan basrengnya enak"
+GoFood,Senin,2025-05-26,,Weekday,Tanggal Eksak (Tanpa Jam),4.0,"Seblak Cireng, Teh Tarik Susu","Kepuasan Rasa, Kuah & Layanan",Positif,Tumben seblaknya kurang nampol
+GoFood,Rabu,2025-07-02,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Aci Tulang Rangu (Lunak) Komplit,"Kepuasan Rasa, Kuah & Layanan",Positif,"Bumbu pedas dipisah, kuah gurih pedas segar"
+GoFood,Senin,2025-07-21,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Baso Full Urat, Seblak Campur, Baso Aci Full Tulang Rangu (Lunak)","Kepuasan Rasa, Kuah & Layanan",Positif,Seblaknya juga mantap
+GoFood,Senin,2025-07-28,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Samyang Classic, Es Taro Susu, Baso Aci Komplit, Baso Urat Besar, Cireng Chili Oil","Kepuasan Rasa, Kuah & Layanan",Positif,Selalu mantap baso acinya
+GoFood,Senin,2025-07-28,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Nasi Ayam Penyet, Seblak Seafood, Baso Aci Tulang Rangu (Lunak) Komplit, Baso Tahu Goreng (BATAGOR)",Porsi / Ukuran / Harga,Campuran,Langganan banget cuma porsinya kurang banyak
+GoFood,Sabtu,2025-08-09,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,"Baso Tahu Kuah, Cireng Kuah","Kepuasan Rasa, Kuah & Layanan",Positif,"Pelanggan offline & online, minta cepat restock frozen cireng & tahu bakso"
+GoFood,Senin,2025-12-08,,Weekday,Tanggal Eksak (Tanpa Jam),3.0,Baso Aci Komplit,Porsi / Ukuran / Harga,Negatif,Rasa oke tapi harga 30rb dinilai isinya terlalu sedikit
+GoFood,Sabtu,2026-03-07,,Weekend,Tanggal Eksak (Tanpa Jam),3.0,Seblak Seafood,Item / Topping / Alat Makan Tertinggal,Negatif,Sudah minta sendok tapi tidak disertakan
+GoFood,Kamis,2026-04-09,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Baso Full Tulang Rangu (Lunak),"Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget dan suka
+GoFood,Jumat,2026-05-08,,Weekday,Tanggal Eksak (Tanpa Jam),4.0,Baso Urat Komplit,"Kepuasan Rasa, Kuah & Layanan",Positif,"Basonya terlalu matang, minta ditingkatkan"
+GoFood,Sabtu,2026-05-09,,Weekend,Tanggal Eksak (Tanpa Jam),1.0,"Baso Urat Komplit, Es Jeruk Peras",Keluhan Umum,Negatif,Basonya dinilai tidak enak
+GoFood,Minggu,2026-05-17,,Weekend,Tanggal Eksak (Tanpa Jam),4.0,Baso Aci Komplit,Item / Topping / Alat Makan Tertinggal,Negatif,"Baso aci enak, tapi pesan cikuwa 1 tidak ada cikuwanya"
+GoFood,Senin,2026-05-18,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Baso Aci Komplit, Baso Full Urat, Es Teh Manis","Kepuasan Rasa, Kuah & Layanan",Positif,Baso aci langganan sejak 2022
+GoFood,Minggu,2026-05-31,,Weekend,Tanggal Eksak (Tanpa Jam),2.0,"Seblak Seafood, Seblak Batagor",Item / Topping / Alat Makan Tertinggal,Negatif,Beli Seblak Batagor tapi tidak ada batagornya
+GoFood,Sabtu,2026-06-06,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,"Nasi Goreng Classic, Teh Tarik","Kepuasan Rasa, Kuah & Layanan",Positif,"Enak banget nasi gorengnya, request tanpa daun bawang tidak terbaca"
+GoFood,Rabu,2026-07-29,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,"Baso Aci Komplit, Seblak Original",Kualitas Rasa / Tekstur / QC,Campuran,"Kuah baso aci enak segar pakai jeruk, tapi kuah seblak terlalu asin & kurang kencur"
+GoFood,Senin,2026-08-03,,Weekday,Tanggal Eksak (Tanpa Jam),1.0,"Baso Aci Bihun Komplit, Baso Urat Komplit",Item / Topping / Alat Makan Tertinggal,Negatif,Bihunnya hilang / tidak ada terus saat beli
+GoFood,Kamis,2026-08-06,,Weekday,Tanggal Eksak (Tanpa Jam),3.0,"Baso Aci Komplit, Nutrisari",Item / Topping / Alat Makan Tertinggal,Negatif,Ada beberapa topping yang tidak ada
+GoFood,Sabtu,2026-08-08,,Weekend,Tanggal Eksak (Tanpa Jam),1.0,Baso Aci Komplit,Item / Topping / Alat Makan Tertinggal,Negatif,"Porsi kurang lengkap, minta dicek sebelum dikirim"
+GoFood,Jumat,2026-09-25,,Weekday,Tanggal Eksak (Tanpa Jam),5.0,Nasi Goreng Classic,Porsi / Ukuran / Harga,Campuran,Porsinya agak berkurang
+GoFood,Sabtu,2026-09-26,,Weekend,Tanggal Eksak (Tanpa Jam),5.0,Seblak Seafood,Kualitas Rasa / Tekstur / QC,Campuran,Seblak enak tapi kemasukan kepingan kulit telur
+ShopeeFood,Senin,2026-01-12,12:39,Weekday,Tanggal & Jam Eksak,5.0,Baso Aci Komplit,"Kepuasan Rasa, Kuah & Layanan",Positif,Akhirnya nemu baso aci yang enak di Cileungsi
+ShopeeFood,Kamis,2026-01-15,20:33,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Ulasan bintang 5
+ShopeeFood,Senin,2026-02-09,21:02,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Selasa,2026-02-17,16:54,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Selasa,2026-02-17,21:03,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Kamis,2026-02-26,23:45,Weekday,Tanggal & Jam Eksak,5.0,"Baso Aci Komplit, Seblak Original","Kepuasan Rasa, Kuah & Layanan",Positif,"Enak, kemasan bagus, harga sesuai"
+ShopeeFood,Senin,2026-03-16,20:09,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Rabu,2026-03-18,23:02,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Rabu,2026-03-18,23:22,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Jumat,2026-03-27,20:49,Weekday,Tanggal & Jam Eksak,3.0,Baso Aci Komplit,Item / Topping / Alat Makan Tertinggal,Negatif,Minta level 3 tapi malah tidak dikasih cabe sama sekali
+ShopeeFood,Jumat,2026-03-27,21:28,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Minggu,2026-03-29,21:47,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Rasa enak
+ShopeeFood,Kamis,2026-04-02,15:26,Weekday,Tanggal & Jam Eksak,4.0,Baso Aci Komplit,Item / Topping / Alat Makan Tertinggal,Negatif,Tidak dikasih jeruknya
+ShopeeFood,Selasa,2026-04-07,12:40,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Minggu,2026-04-19,16:05,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Minggu,2026-04-26,19:29,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Sabtu,2026-05-02,18:00,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Sabtu,2026-05-09,18:17,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak poll
+ShopeeFood,Minggu,2026-05-10,18:30,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Minggu,2026-05-10,19:39,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Ulasan bintang 5
+ShopeeFood,Senin,2026-05-11,18:16,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Sabtu,2026-05-23,21:16,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Selasa,2026-05-26,20:41,Weekday,Tanggal & Jam Eksak,5.0,Baso Aci Komplit,"Kepuasan Rasa, Kuah & Layanan",Positif,"Rasa enak, harga sesuai, kemasan bagus"
+ShopeeFood,Senin,2026-06-08,14:42,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Ulasan bintang 5
+ShopeeFood,Jumat,2026-06-12,15:35,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Senin,2026-06-15,20:40,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Senin,2026-08-03,22:30,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Kamis,2026-08-13,21:01,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Sabtu,2026-08-15,16:28,Weekend,Tanggal & Jam Eksak,5.0,Paket Lengkap,"Kepuasan Rasa, Kuah & Layanan",Positif,"Rasa enak, kemasan bagus"
+ShopeeFood,Sabtu,2026-08-15,17:51,Weekend,Tanggal & Jam Eksak,5.0,"Baso Aci Komplit, Baso Rangu Komplit","Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi dengan foto produk
+ShopeeFood,Rabu,2026-08-19,19:41,Weekday,Tanggal & Jam Eksak,5.0,Seblak Original,"Kepuasan Rasa, Kuah & Layanan",Positif,"Sesuai lidah aku, rasa enak, harga sesuai"
+ShopeeFood,Selasa,2026-08-25,19:03,Weekday,Tanggal & Jam Eksak,5.0,Baso Campur,"Kepuasan Rasa, Kuah & Layanan",Positif,"Rasa enak, kemasan bagus, harga sesuai"
+ShopeeFood,Minggu,2026-08-30,17:15,Weekend,Tanggal & Jam Eksak,5.0,Baso Aci Komplit,"Kepuasan Rasa, Kuah & Layanan",Positif,"Rasa enak, kemasan bagus, harga sesuai"
+ShopeeFood,Senin,2026-09-07,10:22,Weekday,Tanggal & Jam Eksak,5.0,Baso Aci Komplit,"Kepuasan Rasa, Kuah & Layanan",Positif,Menu disukai: Baso Aci Komplit
+ShopeeFood,Minggu,2026-09-13,20:07,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Jumat,2026-09-25,21:46,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Senin,2026-09-28,12:46,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Selasa,2026-09-29,23:04,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Rabu,2026-09-30,11:45,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Selasa,2026-10-06,21:32,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,"Rasa enak banget, pedas mantap"
+ShopeeFood,Senin,2026-10-12,21:14,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Sabtu,2026-10-24,13:54,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Minggu,2026-10-25,17:19,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Minggu,2026-10-25,17:50,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Minggu,2026-10-25,20:36,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Selasa,2026-10-27,13:46,Weekday,Tanggal & Jam Eksak,5.0,Seblak Cireng,"Kepuasan Rasa, Kuah & Layanan",Positif,Menu disukai: Seblak Cireng
+ShopeeFood,Selasa,2026-10-27,20:14,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Kamis,2026-10-29,21:47,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Sabtu,2026-10-31,12:18,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Ulasan bintang 5
+ShopeeFood,Sabtu,2026-10-31,20:16,Weekend,Tanggal & Jam Eksak,5.0,"Baso Aci Komplit, Paket Lengkap","Kepuasan Rasa, Kuah & Layanan",Positif,"Rasa enak, kemasan bagus, harga sesuai"
+ShopeeFood,Sabtu,2026-11-07,15:06,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Sabtu,2026-11-14,13:56,Weekend,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Senin,2026-11-16,19:49,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Kamis,2026-11-26,13:12,Weekday,Tanggal & Jam Eksak,5.0,Seblak Seafood,"Kepuasan Rasa, Kuah & Layanan",Positif,Menu disukai: Seblak Seafood
+ShopeeFood,Senin,2026-11-30,17:12,Weekday,Tanggal & Jam Eksak,5.0,Tidak tercantum,"Kepuasan Rasa, Kuah & Layanan",Positif,Transaksi terverifikasi (tanpa komentar teks)
+ShopeeFood,Rabu,2026-12-02,17:23,Weekday,Tanggal & Jam Eksak,4.0,Seblak Ceker,Kualitas Rasa / Tekstur / QC,Campuran,Bumbunya kurang hancur
+GrabFood,,2022-07-01,,,Estimasi Bulan (53 bulan lalu),5.0,Baso Tulang Rangu Komplit masak,"Kepuasan Rasa, Kuah & Layanan",Positif,"Enak banget, segar"
+GrabFood,,2022-08-01,,,Estimasi Bulan (52 bulan lalu),5.0,Baso Tulang Rangu Komplit masak x2,"Kepuasan Rasa, Kuah & Layanan",Positif,"Enak banget, seger kuah gurih, minta banyakin promo"
+GrabFood,,2022-09-01,,,Estimasi Bulan (51 bulan lalu),5.0,"Baso Tulang Rangu Komplit masak, Samyang Classic masak","Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget
+GrabFood,,2023-02-01,,,Estimasi Bulan (46 bulan lalu),5.0,"Baso Aci Komplit Masak x3, Es jelly x2, Baso Full Tulang Rangu","Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget
+GrabFood,,2023-04-01,,,Estimasi Bulan (44 bulan lalu),5.0,Baso Full Tulang Rangu masak,"Kepuasan Rasa, Kuah & Layanan",Positif,Makanan favorit baso aci tulang rangu
+GrabFood,,2023-05-01,,,Estimasi Bulan (43 bulan lalu),5.0,Baso Full Tulang Rangu masak,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak makasih
+GrabFood,,2023-06-01,,,Estimasi Bulan (42 bulan lalu),5.0,Baso Tulang Rangu Komplit masak,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget
+GrabFood,,2023-07-01,,,Estimasi Bulan (41 bulan lalu),5.0,"Baso Aci Komplit Masak x5, Baso Full Tulang Rangu masak","Kepuasan Rasa, Kuah & Layanan",Positif,Terima kasih sesuai pesanan dan enak banget
+GrabFood,,2023-08-01,,,Estimasi Bulan (40 bulan lalu),5.0,"Baso Tulang Rangu Komplit masak, Paket Lengkap","Kepuasan Rasa, Kuah & Layanan",Positif,"Enak banget, recommended"
+GrabFood,,2023-08-01,,,Estimasi Bulan (40 bulan lalu),5.0,"Baso Full Tulang Rangu masak, Tahu Walik",Porsi / Ukuran / Harga,Campuran,"Tulang rangu banyak & kuah gurih sedap, tapi porsi Tahu Walik kecil"
+GrabFood,,2023-08-01,,,Estimasi Bulan (40 bulan lalu),4.0,Baso Tahu Goreng Jumbo,Item / Topping / Alat Makan Tertinggal,Negatif,"Rasa enak & sambal mantap, tapi ukuran tahu tidak jumbo, saran kata jumbo dihilangkan"
+GrabFood,,2023-08-01,,,Estimasi Bulan (40 bulan lalu),5.0,"Baso Aci Komplit Masak, Tahu Walik","Kepuasan Rasa, Kuah & Layanan",Positif,"Selalu enak semua menunya, chili oilnya mantap"
+GrabFood,,2023-08-01,,,Estimasi Bulan (40 bulan lalu),5.0,Baso Aci Komplit Masak,"Kepuasan Rasa, Kuah & Layanan",Positif,"Enak banget, saran kuahnya dikuatkan lagi bumbunya"
+GrabFood,,2024-01-01,,,Estimasi Bulan (35 bulan lalu),5.0,Baso Aci Komplit Masak x3,"Kepuasan Rasa, Kuah & Layanan",Positif,Rasa sama offline maupun online
+GrabFood,,2024-05-01,,,Estimasi Bulan (31 bulan lalu),5.0,Baso Aci Komplit Masak x2,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak banget
+GrabFood,,2024-06-01,,,Estimasi Bulan (30 bulan lalu),5.0,"Baso Tulang Rangu Komplit masak, Tahu Walik","Kepuasan Rasa, Kuah & Layanan",Positif,"Baru pertama kali makan, kuah segar enak, tahu walik enak"
+GrabFood,,2024-06-01,,,Estimasi Bulan (30 bulan lalu),5.0,"Pangsit ayam Goreng masak, Baso Full Tulang Rangu masak","Kepuasan Rasa, Kuah & Layanan",Positif,"Kuah bening gurih, chili oil enak, pangsit ayam enak, baso tahu standar"
+GrabFood,,2024-07-01,,,Estimasi Bulan (29 bulan lalu),5.0,"Baso Urat Komplit Masak, Pangsit Ayam Kuah Masak, Pangsit Goreng","Kepuasan Rasa, Kuah & Layanan",Positif,"Semua enak, pangsit goreng + chili oil + kecap = triple combo enak parah"
+GrabFood,,2024-09-01,,,Estimasi Bulan (27 bulan lalu),5.0,"Baso Aci Komplit Masak, Pangsit Ayam Kuah Masak","Kepuasan Rasa, Kuah & Layanan",Positif,Mantap sekali bisa request kuahnya dibanyakin
+GrabFood,,2024-12-01,,,Estimasi Bulan (24 bulan lalu),5.0,Cireng Kuah pedas,"Kepuasan Rasa, Kuah & Layanan",Positif,"Baso acinya selalu enak, favorit banget"
+GrabFood,,2025-05-01,,,Estimasi Bulan (19 bulan lalu),5.0,"Baso Tulang Rangu Komplit masak, Baso Tahu Goreng Jumbo",Porsi / Ukuran / Harga,Campuran,"Enak rasanya tidak pernah gagal, tapi tahu deskripsi jumbo aslinya kecil"
+GrabFood,,2025-11-01,,,Estimasi Bulan (13 bulan lalu),5.0,"Es Greentea, Pangsit Kuah","Kepuasan Rasa, Kuah & Layanan",Positif,Sangat amanah dan semua makanannya enak banget
+GrabFood,,2026-02-01,,,Estimasi Bulan (10 bulan lalu),5.0,Baso Aci Komplit,"Kepuasan Rasa, Kuah & Layanan",Positif,"One of the best aci di Cileungsi, request tambah cabe iris terpenuhi"
+GrabFood,,2026-03-01,,,Estimasi Bulan (9 bulan lalu),5.0,Baso Aci Komplit,"Kepuasan Rasa, Kuah & Layanan",Positif,Enak semua dan banyak varian menunya
