@@ -1,4 +1,4 @@
-# Sistem Sinkronisasi Pesanan Kasir-Dapur & Early Warning Stok — Kedai Baso Aci Classic Cileungsi
+# Sistem Sinkronisasi Pesanan Kasir-Dapur & Early Warning Stok: Kedai Baso Aci Classic Cileungsi
 **Tim Capstone:** Doa Mamah (ID: A26-CS045)
 
 ## 1. Permasalahan yang Diselesaikan oleh Model AI
@@ -6,24 +6,74 @@ Mitra UMKM **Kedai Baso Aci Classic Cileungsi** mengalami kendala pencatatan sto
 
 Untuk menyelesaikan masalah tersebut, modul AI Engineer membangun dua solusi terintegrasi:
 1. **Model Prediksi *Early Warning* Stok (Machine Learning Regresi):** Memprediksi estimasi **sisa pesanan sebelum bahan baku habis** secara *real-time* setiap kali transaksi masuk, lalu memberikan status peringatan (`SAFE`, `WARNING`, `CRITICAL`, `OUT_OF_STOCK`).
-2. **Asisten Operasional Generatif (Google Gemini API):** Memberikan rekomendasi menu alternatif secara otomatis kepada kasir saat stok bahan utama menyentuh status kritis ($\le 5$ porsi) serta menyusun ringkasan evaluasi stok harian untuk pemilik kedai.
+2. **Asisten Operasional Generatif (Google Gemini API):** Memberikan rekomendasi menu alternatif secara otomatis kepada kasir saat bahan utama diperkirakan habis dalam 5 pesanan atau kurang serta menyusun ringkasan evaluasi stok harian untuk pemilik kedai.
 
-## 2. Tahapan Preprocessing & Ringkasan Model AI
-Sebelum data masuk ke model prediksi, pipeline pada `ai-engine/src/preprocess.py` melakukan tahapan berikut:
-* **Feature Engineering:** Menghitung rasio sisa stok terhadap stok awal (`rasio_sisa_stok`), mengekstrak jam transaksi (`jam`), dan menandai hari akhir pekan (`is_weekend`).
-* **Imputasi & Transformasi:** Menangani nilai kosong menggunakan `SimpleImputer`, melakukan standardisasi fitur numerik dengan `StandardScaler`, serta mengubah fitur kategorikal nama bahan (`bahan`) menggunakan `OneHotEncoder` di dalam `ColumnTransformer`.
+## 2. Tahapan Preprocessing & Perbandingan Model AI
 
-**Hasil Evaluasi Model (Dataset Uji Siklus Restock):**
-| Model | MAE (Pesanan) | RMSE (Pesanan) | $R^2$ Score | Status |
+### 2.1 Pembentukan dataset training
+Pipeline ada di `ai-engine/src/train.py`, dengan definisi fitur bersama di `ai-engine/app/features.py` (dipakai juga oleh API, sehingga fitur saat training dan saat prediksi dihitung dengan cara yang sama).
+
+1. **Agregasi pesanan:** `transaksi.csv` digabung per `order_id`, lalu diurutkan berdasarkan waktu.
+2. **Simulasi stok per bahan:** stok dikurangi sesuai pemakaian pcs tiap pesanan dan dikembalikan ke kapasitas penuh pada hari restock (`stok_harian.csv`). Setiap periode dari restock sampai habis disebut satu **siklus stok**.
+3. **Target:** `sisa_pesanan_sebelum_habis`, yaitu jumlah pesanan berikutnya sampai pemakaian kumulatif menghabiskan stok saat ini.
+4. **Fitur (hanya dari data sampai pesanan saat ini, tidak melihat masa depan):** `stok_saat_ini_pcs`, `rasio_stok`, `pemakaian_1_jam_terakhir`, `pesanan_1_jam_terakhir`, `rata_rata_pemakaian_per_pesanan` (30 pesanan terakhir), `est_runway_orders` (stok dibagi rata-rata pemakaian), `jam`, `is_weekend`, dan `bahan`.
+5. **Filter:** hanya baris yang habis dalam 80 pesanan ke depan (rentang yang relevan untuk peringatan dini), dan baris dengan stok 0 dibuang karena API langsung mengembalikan `OUT_OF_STOCK` tanpa model.
+6. **Transformasi:** `StandardScaler` untuk fitur numerik dan `OneHotEncoder` untuk `bahan` di dalam `ColumnTransformer`, menjadi satu `Pipeline` bersama model.
+
+### 2.2 Hasil perbandingan model
+Semua model diuji dengan metrik dan pembagian data yang sama. Pembagian memakai **GroupKFold per siklus stok** agar pesanan dari siklus yang sama tidak muncul di data latih dan data uji sekaligus (mencegah kebocoran data).
+
+Evaluasi: 5-fold GroupKFold per siklus stok, 729 baris dari 10 siklus habis-restock. Baris dengan stok 0 tidak dipakai karena API langsung mengembalikan OUT_OF_STOCK tanpa model.
+
+| Model | MAE (pesanan) | RMSE (pesanan) | R² | Status |
 | :--- | :---: | :---: | :---: | :--- |
-| **Gradient Boosting Regressor** | **3,620** | **6,662** | **0,9303** | **Dipilih (Production)** |
-| Random Forest Regressor | 4,073 | 7,920 | 0,9015 | Pembanding 2 |
-| Ridge Regression | 7,116 | 8,759 | 0,8795 | Pembanding 3 (Baseline) |
+| **Random Forest Regressor** | 9,92 ± 4,48 | 12,02 | 0,699 | **Dipilih** |
+| Gradient Boosting Regressor | 10,23 ± 4,36 | 12,17 | 0,692 | Pembanding |
+| Ridge Regression | 14,35 ± 5,24 | 16,78 | 0,444 | Pembanding |
+| Rule-based (stok / rata-rata pemakaian) | 16,74 ± 4,17 | 23,84 | -0,135 | Baseline tanpa ML |
+
+**Alasan pemilihan:** kriteria utama adalah MAE karena paling mudah dibaca kasir (rata-rata meleset berapa pesanan). Random Forest memiliki MAE terendah dan unggul jelas atas baseline tanpa ML (selisih sekitar 7 pesanan) maupun Ridge. Selisihnya dengan Gradient Boosting kecil dan masih di dalam simpangan antar-fold, sehingga keduanya setara secara praktis; Random Forest dipilih karena MAE rata-ratanya lebih rendah. Model terbaik lalu dilatih ulang dengan seluruh data dan disimpan ke `ai-engine/models/stock_early_warning_model.joblib`.
+
+**Keterbatasan:** data training berasal dari data sintetis dengan 10 siklus habis-restock (729 baris), sehingga simpangan antar-fold cukup besar. Bahan `cuangki_lidah` tidak pernah mendekati habis di data, jadi prediksi untuk bahan ini kurang andal. Model belum diuji pada data transaksi asli kedai.
+
+Untuk mengulang training: `cd ai-engine && python -m src.train`.
 
 * **Tautan Artefak Model (.joblib):** `[Tempelkan Link Google Drive Model yang sudah di-share ke capstone@student.devacademy.id]`
 
-## 3. Sumber Dataset, API Publik, dan Library yang Digunakan
-* **Dataset:** Dataset sintetis internal (`transaksi.csv` dan `stok_harian.csv`) yang disusun oleh divisi Data Science Tim Doa Mamah berdasarkan hasil wawancara operasional lapangan, takaran resep per porsi, dan pola jam ramai **Kedai Baso Aci Classic Cileungsi** (PIC: Ibu Intan Pransiska).
-* **API Publik:** Google Gemini API (`gemini-2.5-flash`) melalui Google AI Studio untuk fitur rekomendasi menu alternatif dan ringkasan stok harian.
-* **Library Python (AI Engine):** `scikit-learn` (1.6.1), `pandas` (2.2.3), `numpy` (2.0.2), `joblib` (1.4.2), `fastapi` (0.115.6), `uvicorn` (0.34.0), dan `pydantic` (2.10.4).
-* **Library JavaScript (Konektor AI di Back-End):** `@google/genai` dan `axios`.
+## 3. Serving Model (REST API FastAPI)
+Model disajikan sebagai REST API di folder `ai-engine/` dan dipanggil oleh back-end Express (`backend/src/services/fastApiClient.js`). Detail request dan response ada di [`API_CONTRACT.md`](API_CONTRACT.md).
+
+| Endpoint | Fungsi |
+| :--- | :--- |
+| `GET /health` | Status layanan dan model |
+| `POST /api/v1/predict-stock` | Prediksi satu bahan |
+| `POST /api/v1/predict-stock/batch` | Prediksi beberapa bahan sekaligus |
+| `GET /docs` | Dokumentasi Swagger yang bisa dicoba langsung |
+
+* **URL deployment:** `[isi URL setelah deploy]`
+* **Menjalankan lokal:**
+  ```bash
+  cd ai-engine
+  pip install -r requirements.txt
+  uvicorn app.main:app --reload --port 8000
+  pytest -q   # menjalankan test API
+  ```
+* **Penanganan kegagalan:** jika file model gagal dimuat atau inferensi error, API tetap menjawab dengan perhitungan cadangan (`is_fallback: true`). Jika AI Engine tidak bisa dihubungi dalam 3 detik, back-end memakai perhitungan cadangan yang sama sehingga transaksi kasir tidak terhambat.
+
+## 4. Fitur Generatif AI (Gemini API)
+Diakses hanya melalui back-end (`backend/src/services/geminiService.js`), tidak langsung dari front-end.
+
+| Endpoint back-end | Fungsi |
+| :--- | :--- |
+| `POST /api/v1/ai/early-warning` | Memanggil model prediksi; jika status `WARNING`, `CRITICAL`, atau `OUT_OF_STOCK`, Gemini membuat 1 kalimat saran menu pengganti yang bisa langsung dibacakan kasir |
+| `POST /api/v1/ai/daily-summary` | Gemini membuat ringkasan evaluasi stok harian 2-3 kalimat untuk pemilik kedai |
+
+* **Prompt terstruktur:** peran, kondisi, daftar menu yang boleh disebut, aturan format, dan satu contoh (few-shot) agar gaya bahasa konsisten dan model tidak mengarang menu.
+* **Penanganan kegagalan:** jika API key kosong, kuota habis, atau Gemini tidak merespons dalam 8 detik, back-end mengembalikan saran statis per bahan (`source: "static-fallback"`) tanpa membuat aplikasi error.
+* **Validasi input:** body request divalidasi dengan Joi; input tidak valid dijawab `400` dengan pesan yang jelas.
+
+## 5. Sumber Dataset, API Publik, dan Library yang Digunakan
+* **Dataset:** Dataset sintetis internal (`transaksi.csv` dan `stok_harian.csv`) yang disusun oleh divisi Data Science berdasarkan hasil wawancara operasional lapangan, takaran resep per porsi, dan pola jam ramai **Kedai Baso Aci Classic Cileungsi** (PIC: Ibu Intan Pransiska). Detail ada di `data-science/README.md`.
+* **API Publik:** Google Gemini API (model default `gemini-3.5-flash-lite`, dapat diganti lewat `GEMINI_MODEL`) melalui Google AI Studio.
+* **Library Python (AI Engine):** lihat `ai-engine/requirements.txt` (scikit-learn, pandas, numpy, joblib, FastAPI, Uvicorn, Pydantic).
+* **Library JavaScript (Back-End):** `express`, `axios`, `joi`, `@google/genai`, `cors`, `dotenv`.

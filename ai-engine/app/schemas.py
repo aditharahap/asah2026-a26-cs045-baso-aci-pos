@@ -1,55 +1,58 @@
-from datetime import datetime
-from typing import List, Literal, Optional
+from typing import List, Literal
+
 from pydantic import BaseModel, Field
 
+BahanUtama = Literal[
+    "baso_aci_original",
+    "baso_aci_ayam",
+    "baso_aci_keju",
+    "cuangki_lidah",
+    "cuangki_tahu",
+    "tiktuk_cikur",
+]
+StatusStok = Literal["SAFE", "WARNING", "CRITICAL", "OUT_OF_STOCK"]
 
-class StockPredictionRequest(BaseModel):
-    bahan: str = Field(..., example="baso_aci_original", description="Kode nama bahan baku utama")
-    stok_saat_ini_pcs: float = Field(..., ge=0, example=24, description="Sisa stok bahan saat ini (pcs)")
+
+class StockPredictRequest(BaseModel):
+    bahan: BahanUtama = Field(..., examples=["baso_aci_ayam"], description="Kode bahan utama")
+    stok_saat_ini_pcs: int = Field(..., ge=0, examples=[40], description="Sisa stok bahan saat ini (pcs)")
+    pemakaian_1_jam_terakhir: int = Field(..., ge=0, examples=[25], description="Total pcs terpakai 60 menit terakhir")
+    pesanan_1_jam_terakhir: int = Field(..., ge=0, examples=[12], description="Jumlah pesanan 60 menit terakhir")
     rata_rata_pemakaian_per_pesanan: float = Field(
-        default=3.0,
+        ...,
         gt=0,
-        example=3.0,
-        description="Rata-rata pemakaian bahan (pcs) per 1 pesanan menu",
+        examples=[0.9],
+        description=(
+            "Rata-rata pcs bahan ini per pesanan dari 30 pesanan terakhir, dihitung dari SEMUA pesanan "
+            "(pesanan yang tidak memakai bahan ini dihitung 0). Nilai wajar sekitar 0,3 sampai 1,5."
+        ),
     )
-    stok_awal_pcs: Optional[float] = Field(
-        default=None,
-        ge=0,
-        example=120,
-        description="Stok awal harian (opsional)",
-    )
-    jam: int = Field(
-        default_factory=lambda: datetime.now().hour,
-        ge=0,
-        le=23,
-        example=19,
-        description="Jam operasional transaksi (0-23)",
-    )
-    is_weekend: int = Field(
-        default_factory=lambda: 1 if datetime.now().weekday() >= 5 else 0,
-        ge=0,
-        le=1,
-        example=0,
-        description="1 jika Sabtu/Minggu, 0 jika hari kerja",
-    )
+    jam: int = Field(..., ge=0, le=23, examples=[12], description="Jam transaksi (0-23)")
+    is_weekend: int = Field(..., ge=0, le=1, examples=[0], description="1 jika Sabtu/Minggu, 0 jika hari kerja")
 
 
-class StockPredictionResponse(BaseModel):
+class StockPredictResponse(BaseModel):
     bahan: str
     nama_tampil: str
-    stok_saat_ini_pcs: float
+    stok_saat_ini_pcs: int
     estimasi_sisa_pesanan: int
-    status: Literal["SAFE", "WARNING", "CRITICAL", "OUT_OF_STOCK"]
+    status: StatusStok
     pesan_peringatan: str
     trigger_gemini_recommendation: bool
-    is_fallback: bool = False
+    is_fallback: bool = Field(False, description="True jika hasil dari perhitungan cadangan, bukan model")
 
 
-class BatchStockPredictionRequest(BaseModel):
-    items: List[StockPredictionRequest]
+class BatchStockPredictRequest(BaseModel):
+    items: List[StockPredictRequest] = Field(..., min_length=1, max_length=20)
 
 
-class BatchStockPredictionResponse(BaseModel):
+class BatchStockPredictResponse(BaseModel):
     total_items: int
-    critical_count: int
-    predictions: List[StockPredictionResponse]
+    perlu_perhatian: int = Field(..., description="Jumlah bahan berstatus WARNING, CRITICAL, atau OUT_OF_STOCK")
+    predictions: List[StockPredictResponse]
+
+
+class HealthResponse(BaseModel):
+    status: Literal["healthy", "degraded"]
+    model_ready: bool
+    model_name: str | None = None
