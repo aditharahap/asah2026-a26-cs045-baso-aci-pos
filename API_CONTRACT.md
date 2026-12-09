@@ -41,7 +41,7 @@ Request:
 | `stok_saat_ini_pcs` | int ≥ 0 | Sisa stok bahan setelah pesanan ini dipotong |
 | `pemakaian_1_jam_terakhir` | int ≥ 0 | Total pcs bahan ini terpakai dalam 60 menit terakhir |
 | `pesanan_1_jam_terakhir` | int ≥ 0 | Jumlah pesanan (semua menu) dalam 60 menit terakhir |
-| `rata_rata_pemakaian_per_pesanan` | float > 0 | Total pcs bahan ini di 30 pesanan terakhir dibagi 30. **Pesanan yang tidak memakai bahan ini tetap dihitung (nilai 0).** Nilai wajar 0,3 sampai 1,5 |
+| `rata_rata_pemakaian_per_pesanan` | float > 0 | `0.7 × (total pcs bahan ini di 30 pesanan terakhir ÷ 30) + 0.3 × RATA_GLOBAL[bahan]`, minimal 0.05. Pesanan yang tidak memakai bahan ini dihitung 0 (tidak di-skip); pesanan terbaru ikut dihitung; jika belum ada 30 pesanan, bagi dengan jumlah yang ada. `RATA_GLOBAL`: baso_aci_original 0.9911, baso_aci_ayam 0.9866, baso_aci_keju 0.9893, cuangki_lidah 0.7426, cuangki_tahu 0.7339, tiktuk_cikur 0.3861 |
 | `jam` | int 0-23 | Jam pesanan |
 | `is_weekend` | int 0/1 | 1 jika Sabtu atau Minggu |
 
