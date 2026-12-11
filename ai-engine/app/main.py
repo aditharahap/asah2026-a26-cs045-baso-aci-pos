@@ -10,6 +10,7 @@ import logging
 import os
 from pathlib import Path
 
+import numpy as np
 import joblib
 import pandas as pd
 from fastapi import FastAPI
@@ -23,7 +24,12 @@ from app.schemas import (
     HealthResponse,
     StockPredictRequest,
     StockPredictResponse,
+    BatchSentimentRequest,
+    BatchSentimentResponse,
+    SentimentPredictRequest,
+    SentimentPredictResponse,
 )
+
 
 logger = logging.getLogger("ai-engine")
 
@@ -31,6 +37,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = Path(os.getenv("MODEL_PATH", ROOT / "models" / "stock_early_warning_model.joblib"))
 COMPARISON_PATH = ROOT / "models" / "model_comparison.json"
 
+SENTIMENT_MODEL_PATH = Path(os.getenv("SENTIMENT_MODEL_PATH", ROOT / "models" / "sentiment_model.joblib"))
+sentiment_model = joblib.load(SENTIMENT_MODEL_PATH) if SENTIMENT_MODEL_PATH.exists() else None
 
 def load_model():
     try:
@@ -134,3 +142,34 @@ def predict_stock_batch(req: BatchStockPredictRequest):
         perlu_perhatian=sum(p.status != "SAFE" for p in preds),
         predictions=preds,
     )
+
+def classify_review(text: str) -> SentimentPredictResponse:
+    if sentiment_model is None:
+        neg_words = ("kurang", "asin", "mahal", "lama", "salah", "basi", "dingin", "komplain")
+        label = "Negatif" if any(w in text.lower() for w in neg_words) else "Positif"
+        return SentimentPredictResponse(catatan=text, sentimen=label, confidence_score=0.5, is_fallback=True)
+
+    pred = str(sentiment_model.predict([text])[0])
+    scores = sentiment_model.decision_function([text])[0]
+    probs = np.exp(scores - np.max(scores))
+    probs = probs / probs.sum()
+    return SentimentPredictResponse(
+        catatan=text,
+        sentimen=pred,
+        confidence_score=round(float(np.max(probs)), 3),
+        is_fallback=False,
+    )
+
+
+@app.post("/api/v1/predict-sentiment", response_model=SentimentPredictResponse, tags=["Sentimen Ulasan"])
+def predict_sentiment(req: SentimentPredictRequest):
+    """Klasifikasi sentimen ulasan pelanggan (Positif, Negatif, Campuran)."""
+    return classify_review(req.catatan)
+
+
+@app.post("/api/v1/predict-sentiment/batch", response_model=BatchSentimentResponse, tags=["Sentimen Ulasan"])
+def predict_sentiment_batch(req: BatchSentimentRequest):
+    """Klasifikasi banyak ulasan sekaligus untuk ditampilkan di dasbor Streamlit / web."""
+    preds = [classify_review(u) for u in req.ulasan]
+    summary = {label: sum(p.sentimen == label for p in preds) for label in ("Positif", "Negatif", "Campuran")}
+    return BatchSentimentResponse(total_ulasan=len(preds), ringkasan=summary, predictions=preds)

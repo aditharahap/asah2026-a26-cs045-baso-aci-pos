@@ -113,6 +113,69 @@ Error `400` (validasi Joi): `{ "success": false, "message": "Input tidak valid",
 
 ---
 
-## 3. Endpoint pesanan dan stok
+## 3. Endpoint pesanan dan stok (Full-Stack)
 
-_Diisi tim Full-Stack._
+Base URL: `/api/v1`. Respons sukses `{ "success": true, "data": ... }`.
+Respons error rute FS: `{ "success": false, "error": { "code": "...", "message": "...", "details": ... } }`.
+
+### Pesanan
+| Method | Rute | Keterangan |
+|---|---|---|
+| GET | `/orders` | Pesanan 24 jam terakhir |
+| POST | `/orders` | Buat pesanan. 201 baru, 200 jika `requestId` sudah ada (`duplicate: true`) |
+| PATCH | `/orders/:id/status` | `{ "status": "processing" \| "completed" \| "cancelled" }` |
+| PATCH | `/orders/:id/picked-up` | Tandai sudah diambil (hanya jika `completed`) |
+
+Body `POST /orders`:
+```json
+{ "requestId": "req-abc12345",
+  "items": [ { "menuId": "M001", "qty": 2,
+    "options": { "spice": "Pedas", "baso": ["Original", "Ayam"], "serve": "Bungkus" } } ] }
+```
+`requestId` 8–64 karakter `A-Za-z0-9_-`. `qty` bilangan bulat 1–100. Maksimal 50 baris.
+Opsi per menu: `spice` (Pedas/Sedang/Tidak Pedas), `baso` (checklist Original/Ayam/Keju, khusus M001),
+`temperature` (Panas/Es), `ice` (Es Normal/Es Sedikit, hanya jika Es), `serve` (Makan di Tempat/Bungkus).
+Setiap item di respons berisi `menuId`, `name`, `price`, `qty`, `options`.
+
+Status: `new → processing → completed`; `new/processing → cancelled`. Batal saat `new` mengembalikan stok.
+
+### Stok dan menu
+| Method | Rute | Keterangan |
+|---|---|---|
+| GET | `/menus` | Menu + resep per porsi (`recipe: { "B01": 3 }`) |
+| GET | `/stocks` | Stok bahan (pcs) |
+| PATCH | `/stocks/:id/adjust` | `{ "delta": -5 }` koreksi manual, bilangan bulat bukan nol |
+| GET | `/stocks/alerts` | Peringatan stok (lihat di bawah) |
+| GET | `/state` | Gabungan stok, pesanan, peringatan |
+| POST | `/demo/reset` | Hanya demo (`ALLOW_DEMO_RESET=true`) |
+
+Setiap item `/stocks/alerts`: `{ id, name, stock, ordersLeft, status, source, message, recommendation, recommendationSource }`.
+`source`: `ai-model` (model FastAPI), `ai-fallback` (cadangan AE saat FastAPI gagal), atau `rule`
+(bahan yang tidak dikenal model: Baso Rangu, Baso Urat, Pangsit).
+
+### Integrasi Early Warning (dikerjakan back-end, bukan front-end)
+Setelah transaksi pesanan di-commit (juga setelah batal dan koreksi stok), back-end menghitung fitur untuk
+setiap bahan utama yang terpakai, memanggil `POST /api/v1/predict-stock` (timeout 3 detik, fallback AE),
+lalu memanggil Gemini jika `trigger_gemini_recommendation` bernilai `true` dan status berubah.
+Saran Gemini disimpan di tabel `ai_recommendations`. Kode: `backend/src/services/aiFeatures.js` dan
+`backend/src/services/earlyWarningService.js`.
+
+| Fitur | Cara back-end menghitung |
+|---|---|
+| `rata_rata_pemakaian_per_pesanan` | Maks. 30 pesanan terakhir (termasuk pesanan baru, tanpa yang dibatalkan). pcs bahan per pesanan, pesanan tanpa bahan = 0, dibagi jumlah pesanan yang ada (n ≤ 30). Hasil: `max(0.7 × jendela + 0.3 × RATA_GLOBAL[bahan], 0.05)`; tanpa pesanan memakai `RATA_GLOBAL` |
+| `pemakaian_1_jam_terakhir` / `pesanan_1_jam_terakhir` | Pesanan 60 menit terakhir (termasuk pesanan baru, tanpa yang dibatalkan) |
+| `jam` / `is_weekend` | Waktu kedai (WIB) |
+
+### Real-time (Socket.IO)
+Event `state:update` dikirim ke semua klien saat tersambung dan setiap ada perubahan:
+`{ stocks: [{id,name,initialStock,stock}], orders: [...], alerts: [...], serverTime }`.
+
+### Kode error
+| HTTP | code | Arti |
+|---|---|---|
+| 403 | RESET_DISABLED | Reset demo dimatikan |
+| 404 | ORDER_NOT_FOUND, INGREDIENT_NOT_FOUND | Tidak ditemukan |
+| 409 | STOCK_INSUFFICIENT | Stok kurang (`details`: ingredientId, needed, available) |
+| 409 | STATUS_CONFLICT, NOT_COMPLETED | Perpindahan status tidak boleh |
+| 422 | VALIDATION_ERROR, UNKNOWN_MENU, INVALID_OPTIONS | Input tidak valid |
+| 500 | INTERNAL | Kesalahan server |

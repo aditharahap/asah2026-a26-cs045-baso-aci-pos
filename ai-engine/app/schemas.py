@@ -56,3 +56,26 @@ class HealthResponse(BaseModel):
     status: Literal["healthy", "degraded"]
     model_ready: bool
     model_name: str | None = None
+
+SentimenLabel = Literal["Positif", "Negatif", "Campuran"]
+
+
+class SentimentPredictRequest(BaseModel):
+    catatan: str = Field(..., min_length=2, examples=["Kuah bocinya pas dan tulang rangunya enak banget"])
+
+
+class SentimentPredictResponse(BaseModel):
+    catatan: str
+    sentimen: SentimenLabel
+    confidence_score: float
+    is_fallback: bool = False
+
+
+class BatchSentimentRequest(BaseModel):
+    ulasan: List[str] = Field(..., min_length=1, max_length=100)
+
+
+class BatchSentimentResponse(BaseModel):
+    total_ulasan: int
+    ringkasan: dict
+    predictions: List[SentimentPredictResponse]

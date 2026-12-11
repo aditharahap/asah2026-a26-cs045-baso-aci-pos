@@ -1,0 +1,176 @@
+{
+  "best_model": "LinearSVC (Balanced + Tuned)",
+  "total_rows": 200,
+  "test_rows": 40,
+  "class_distribution": {
+    "Positif": 140,
+    "Negatif": 42,
+    "Campuran": 18
+  },
+  "results": [
+    {
+      "Model": "LogisticRegression (Default - Tanpa Penanganan Imbalance)",
+      "Accuracy": 0.825,
+      "Macro_F1": 0.553,
+      "Weighted_F1": 0.776,
+      "Macro_Precision": 0.6,
+      "Macro_Recall": 0.542,
+      "report": {
+        "Campuran": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 4.0
+        },
+        "Negatif": {
+          "precision": 1.0,
+          "recall": 0.625,
+          "f1-score": 0.7692307692307693,
+          "support": 8.0
+        },
+        "Positif": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1-score": 0.8888888888888888,
+          "support": 28.0
+        },
+        "accuracy": 0.825,
+        "macro avg": {
+          "precision": 0.6,
+          "recall": 0.5416666666666666,
+          "f1-score": 0.5527065527065527,
+          "support": 40.0
+        },
+        "weighted avg": {
+          "precision": 0.76,
+          "recall": 0.825,
+          "f1-score": 0.776068376068376,
+          "support": 40.0
+        }
+      }
+    },
+    {
+      "Model": "LogisticRegression (Balanced + Tuned)",
+      "Accuracy": 0.75,
+      "Macro_F1": 0.584,
+      "Weighted_F1": 0.743,
+      "Macro_Precision": 0.595,
+      "Macro_Recall": 0.577,
+      "report": {
+        "Campuran": {
+          "precision": 0.3333333333333333,
+          "recall": 0.25,
+          "f1-score": 0.2857142857142857,
+          "support": 4.0
+        },
+        "Negatif": {
+          "precision": 0.625,
+          "recall": 0.625,
+          "f1-score": 0.625,
+          "support": 8.0
+        },
+        "Positif": {
+          "precision": 0.8275862068965517,
+          "recall": 0.8571428571428571,
+          "f1-score": 0.8421052631578947,
+          "support": 28.0
+        },
+        "accuracy": 0.75,
+        "macro avg": {
+          "precision": 0.5953065134099617,
+          "recall": 0.5773809523809524,
+          "f1-score": 0.5842731829573934,
+          "support": 40.0
+        },
+        "weighted avg": {
+          "precision": 0.7376436781609195,
+          "recall": 0.75,
+          "f1-score": 0.7430451127819548,
+          "support": 40.0
+        }
+      }
+    },
+    {
+      "Model": "ComplementNB (Imbalance-Aware)",
+      "Accuracy": 0.725,
+      "Macro_F1": 0.572,
+      "Weighted_F1": 0.73,
+      "Macro_Precision": 0.571,
+      "Macro_Recall": 0.595,
+      "report": {
+        "Campuran": {
+          "precision": 0.3333333333333333,
+          "recall": 0.25,
+          "f1-score": 0.2857142857142857,
+          "support": 4.0
+        },
+        "Negatif": {
+          "precision": 0.5,
+          "recall": 0.75,
+          "f1-score": 0.6,
+          "support": 8.0
+        },
+        "Positif": {
+          "precision": 0.88,
+          "recall": 0.7857142857142857,
+          "f1-score": 0.8301886792452831,
+          "support": 28.0
+        },
+        "accuracy": 0.725,
+        "macro avg": {
+          "precision": 0.5711111111111111,
+          "recall": 0.5952380952380952,
+          "f1-score": 0.5719676549865229,
+          "support": 40.0
+        },
+        "weighted avg": {
+          "precision": 0.7493333333333333,
+          "recall": 0.725,
+          "f1-score": 0.7297035040431268,
+          "support": 40.0
+        }
+      }
+    },
+    {
+      "Model": "LinearSVC (Balanced + Tuned)",
+      "Accuracy": 0.8,
+      "Macro_F1": 0.644,
+      "Weighted_F1": 0.78,
+      "Macro_Precision": 0.842,
+      "Macro_Recall": 0.601,
+      "report": {
+        "Campuran": {
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1-score": 0.4,
+          "support": 4.0
+        },
+        "Negatif": {
+          "precision": 0.7142857142857143,
+          "recall": 0.625,
+          "f1-score": 0.6666666666666666,
+          "support": 8.0
+        },
+        "Positif": {
+          "precision": 0.8125,
+          "recall": 0.9285714285714286,
+          "f1-score": 0.8666666666666667,
+          "support": 28.0
+        },
+        "accuracy": 0.8,
+        "macro avg": {
+          "precision": 0.8422619047619048,
+          "recall": 0.6011904761904762,
+          "f1-score": 0.6444444444444445,
+          "support": 40.0
+        },
+        "weighted avg": {
+          "precision": 0.8116071428571429,
+          "recall": 0.8,
+          "f1-score": 0.78,
+          "support": 40.0
+        }
+      }
+    }
+  ]
+}
