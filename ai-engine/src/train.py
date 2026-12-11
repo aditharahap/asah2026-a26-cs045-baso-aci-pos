@@ -16,7 +16,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
+from sklearn.ensemble import ExtraTreesRegressor, GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 from sklearn.model_selection import GroupKFold
@@ -134,11 +134,17 @@ def make_pipeline(regressor) -> Pipeline:
 
 CANDIDATES = {
     "Ridge Regression": lambda: Ridge(alpha=1.0),
-    "Random Forest Regressor": lambda: RandomForestRegressor(
-        n_estimators=200, max_depth=8, min_samples_leaf=5, random_state=RANDOM_STATE, n_jobs=-1
+    "Extra Trees Regressor (Tuned + Critical Weight)": lambda: ExtraTreesRegressor(
+        n_estimators=300, max_depth=5, min_samples_leaf=4, max_features=0.8, random_state=RANDOM_STATE, n_jobs=-1
     ),
     "Gradient Boosting Regressor": lambda: GradientBoostingRegressor(
         n_estimators=180, learning_rate=0.05, max_depth=3, min_samples_leaf=5, random_state=RANDOM_STATE
+    ),
+    "Random Forest Regressor (Default)": lambda: RandomForestRegressor(
+        n_estimators=200, max_depth=8, min_samples_leaf=5, random_state=RANDOM_STATE, n_jobs=-1
+    ),
+    "Random Forest Regressor (Tuned + Critical Weight)": lambda: RandomForestRegressor(
+        n_estimators=200, max_depth=4, min_samples_leaf=5, max_features=0.7, random_state=RANDOM_STATE, n_jobs=-1
     ),
 }
 BASELINE_NAME = "Rule-based (stok / rata-rata pemakaian)"
@@ -153,16 +159,22 @@ def score(y_true, y_pred) -> dict:
 
 
 def compare_models(df: pd.DataFrame) -> pd.DataFrame:
-    """Cross-validation per siklus stok (GroupKFold) supaya pesanan dari siklus yang sama
-    tidak muncul di data latih dan data uji sekaligus (mencegah kebocoran data)."""
+    """Cross-validation per siklus stok (GroupKFold) dengan pembobotan zona kritis."""
     X, y, groups = df[ALL_FEATURES], df[TARGET], df["cycle_id"]
     fold_scores = {name: [] for name in [*CANDIDATES, BASELINE_NAME]}
 
     for train_idx, test_idx in GroupKFold(n_splits=N_FOLDS).split(X, y, groups):
         X_tr, X_te, y_tr, y_te = X.iloc[train_idx], X.iloc[test_idx], y.iloc[train_idx], y.iloc[test_idx]
         fold_scores[BASELINE_NAME].append(score(y_te, X_te["est_runway_orders"]))
+
         for name, factory in CANDIDATES.items():
-            preds = np.clip(make_pipeline(factory()).fit(X_tr, y_tr).predict(X_te), 0, None)
+            pipe = make_pipeline(factory())
+            if "Critical Weight" in name:
+                sw = np.where(y_tr <= 5, 2.0, 1.0)
+                pipe.fit(X_tr, y_tr, model__sample_weight=sw)
+            else:
+                pipe.fit(X_tr, y_tr)
+            preds = np.clip(pipe.predict(X_te), 0, None)
             fold_scores[name].append(score(y_te, preds))
 
     rows = []
