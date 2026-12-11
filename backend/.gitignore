@@ -1,0 +1,2 @@
+# Database lokal dari npm run dev:local
+.pgdata/
