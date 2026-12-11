@@ -1,48 +1,54 @@
-import os
+"""Training dan perbandingan model Early Warning stok.
+
+Jalankan dari folder ai-engine:
+    python -m src.train
+
+Hasil:
+    models/stock_early_warning_model.joblib  model terbaik (dilatih ulang dengan seluruh data)
+    models/model_comparison.json             metrik tiap model per fold
+    models/model_comparison.md               tabel perbandingan untuk README
+"""
+
+import json
+from pathlib import Path
+
 import joblib
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from sklearn.pipeline import Pipeline
+from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import Ridge
-from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
-from sklearn.model_selection import GroupShuffleSplit
-from sklearn.metrics import mean_absolute_error, root_mean_squared_error, r2_score
+from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
+from sklearn.model_selection import GroupKFold
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-STOCK_COLS = [
-    "baso_aci_original_pcs",
-    "baso_aci_ayam_pcs",
-    "baso_aci_keju_pcs",
-    "cuangki_lidah_pcs",
-    "cuangki_tahu_pcs",
-    "tiktuk_cikur_pcs",
-]
+from app.features import (
+    ALL_FEATURES,
+    CAT_FEATURES,
+    MIN_PEMAKAIAN,
+    NUM_FEATURES,
+    STOK_KAPASITAS,
+    TARGET,
+    build_feature_row,
+)
 
-STOK_KAPASITAS = {
-    "baso_aci_original": 1000,
-    "baso_aci_ayam": 1000,
-    "baso_aci_keju": 1000,
-    "cuangki_lidah": 4200,
-    "cuangki_tahu": 1000,
-    "tiktuk_cikur": 500,
-}
+ROOT = Path(__file__).resolve().parents[1]  # folder ai-engine
+DATA_DIR = ROOT.parent / "data-science" / "data"
+MODEL_DIR = ROOT / "models"
 
-NUM_FEATURES = [
-    "stok_saat_ini_pcs",
-    "rasio_stok",
-    "pemakaian_1_jam_terakhir",
-    "pesanan_1_jam_terakhir",
-    "rata_rata_pemakaian_per_pesanan",
-    "est_runway_orders",
-    "jam",
-    "is_weekend",
-]
-CAT_FEATURES = ["bahan"]
-TARGET = "sisa_pesanan_sebelum_habis"
+STOCK_COLS = [f"{b}_pcs" for b in STOK_KAPASITAS]
+MAX_HORIZON = 80  # hanya pakai baris yang habis dalam <= 80 pesanan ke depan
+N_FOLDS = 5
+RANDOM_STATE = 42
 
 
-def build_training_dataset(trx_path: str, stk_path: str) -> pd.DataFrame:
+def build_training_dataset(trx_path: Path, stk_path: Path) -> pd.DataFrame:
+    """Simulasi pemakaian stok per pesanan dari data transaksi sintetis tim DS.
+
+    Target: berapa pesanan lagi sampai stok bahan habis, dihitung dari pesanan setelahnya.
+    Fitur hanya memakai informasi sampai pesanan saat ini (tidak melihat masa depan).
+    """
     trx = pd.read_csv(trx_path)
     stk = pd.read_csv(stk_path)
 
@@ -58,27 +64,23 @@ def build_training_dataset(trx_path: str, stk_path: str) -> pd.DataFrame:
     )
 
     order_times = orders["timestamp"].values
-    orders["pesanan_1_jam_terakhir"] = [
-        idx - int(np.searchsorted(order_times, t - np.timedelta64(60, "m"), side="left")) + 1
-        for idx, t in enumerate(order_times)
-    ]
+    left_idx = np.searchsorted(order_times, order_times - np.timedelta64(60, "m"), side="left")
+    orders["pesanan_1_jam_terakhir"] = np.arange(len(orders)) - left_idx + 1
 
     restock_lookup = stk.set_index(["tanggal", "bahan"])["restock_masuk"].to_dict()
     records = []
 
     for col in STOCK_COLS:
-        bahan = col.replace("_pcs", "")
+        bahan = col.removesuffix("_pcs")
         kapasitas = STOK_KAPASITAS[bahan]
-        stok_now = kapasitas
-        current_day = None
-        cycle_num = 1
-
-        bahan_history = []
-        usage_arr = orders[col].values
+        usage_arr = orders[col].to_numpy()
         global_mean_usage = float(usage_arr.mean())
 
+        stok_now, current_day, cycle_num = kapasitas, None, 1
+        history = []
+
         for idx in range(len(orders)):
-            row_date = orders.loc[idx, "tanggal"]
+            row_date = orders.at[idx, "tanggal"]
             if row_date != current_day:
                 current_day = row_date
                 if restock_lookup.get((current_day, bahan), 0) > 0:
@@ -86,100 +88,150 @@ def build_training_dataset(trx_path: str, stk_path: str) -> pd.DataFrame:
                     cycle_num += 1
 
             stok_now = max(0, stok_now - int(usage_arr[idx]))
-
-            t = order_times[idx]
-            left = int(np.searchsorted(order_times, t - np.timedelta64(60, "m"), side="left"))
-            u60 = int(usage_arr[left : idx + 1].sum())
-            p60 = int(orders.loc[idx, "pesanan_1_jam_terakhir"])
-
+            u60 = int(usage_arr[left_idx[idx] : idx + 1].sum())
             win_start = max(0, idx - 29)
             r_avg = float(0.7 * usage_arr[win_start : idx + 1].mean() + 0.3 * global_mean_usage)
-            est_runway = stok_now / max(r_avg, 0.05)
+            r_avg = max(r_avg, MIN_PEMAKAIAN)
 
-            bahan_history.append({
-                "cycle_id": f"{bahan}_c{cycle_num}",
-                "bahan": bahan,
-                "jam": int(orders.loc[idx, "jam"]),
-                "is_weekend": int(orders.loc[idx, "is_weekend"]),
-                "stok_saat_ini_pcs": stok_now,
-                "rasio_stok": round(stok_now / kapasitas, 4),
-                "pemakaian_1_jam_terakhir": u60,
-                "pesanan_1_jam_terakhir": p60,
-                "rata_rata_pemakaian_per_pesanan": round(r_avg, 4),
-                "est_runway_orders": round(est_runway, 4),
-            })
+            row = build_feature_row(
+                bahan=bahan,
+                stok_saat_ini_pcs=stok_now,
+                pemakaian_1_jam_terakhir=u60,
+                pesanan_1_jam_terakhir=int(orders.at[idx, "pesanan_1_jam_terakhir"]),
+                rata_rata_pemakaian_per_pesanan=round(r_avg, 4),
+                jam=int(orders.at[idx, "jam"]),
+                is_weekend=int(orders.at[idx, "is_weekend"]),
+            )
+            row["cycle_id"] = f"{bahan}_c{cycle_num}"
+            history.append(row)
 
-        for i in range(len(bahan_history)):
-            s_now = bahan_history[i]["stok_saat_ini_pcs"]
+        cum_usage = np.cumsum(usage_arr)
+        for i, row in enumerate(history):
+            s_now = row["stok_saat_ini_pcs"]
             if s_now == 0:
                 rem_orders = 0
             else:
-                cum_future, steps, depleted = 0, 0, False
-                for j in range(i + 1, len(orders)):
-                    cum_future += int(usage_arr[j])
-                    steps += 1
-                    if cum_future >= s_now:
-                        depleted = True
-                        break
-                rem_orders = steps if depleted else int(round(s_now / max(global_mean_usage, 0.05)))
-
-            if rem_orders <= 80:
-                bahan_history[i][TARGET] = rem_orders
-                records.append(bahan_history[i])
+                # pesanan ke-berapa setelah i yang membuat pemakaian kumulatif >= stok saat ini
+                target_cum = cum_usage[i] + s_now
+                j = int(np.searchsorted(cum_usage, target_cum, side="left"))
+                rem_orders = j - i if j < len(orders) else int(round(s_now / max(global_mean_usage, MIN_PEMAKAIAN)))
+            if rem_orders <= MAX_HORIZON:
+                row[TARGET] = rem_orders
+                records.append(row)
 
     return pd.DataFrame(records)
 
 
-def main():
-    ml_df = build_training_dataset(
-        trx_path="../../data-science/data/transaksi.csv",
-        stk_path="../../data-science/data/stok_harian.csv",
-    )
-
-    gss = GroupShuffleSplit(n_splits=1, test_size=0.25, random_state=42)
-    train_idx, test_idx = next(gss.split(ml_df, ml_df[TARGET], groups=ml_df["cycle_id"]))
-    train_df, test_df = ml_df.iloc[train_idx], ml_df.iloc[test_idx]
-
-    X_train, y_train = train_df[NUM_FEATURES + CAT_FEATURES], train_df[TARGET]
-    X_test, y_test = test_df[NUM_FEATURES + CAT_FEATURES], test_df[TARGET]
-
+def make_pipeline(regressor) -> Pipeline:
     preprocessor = ColumnTransformer(
         transformers=[
             ("num", StandardScaler(), NUM_FEATURES),
             ("cat", OneHotEncoder(handle_unknown="ignore"), CAT_FEATURES),
         ]
     )
+    return Pipeline([("prep", preprocessor), ("model", regressor)])
 
-    candidates = {
-        "Ridge Regression": Ridge(alpha=1.0, random_state=42),
-        "Random Forest Regressor": RandomForestRegressor(
-            n_estimators=200, max_depth=8, min_samples_leaf=5, random_state=42, n_jobs=-1
-        ),
-        "Gradient Boosting Regressor": GradientBoostingRegressor(
-            n_estimators=180, learning_rate=0.05, max_depth=3, min_samples_leaf=5, random_state=42
-        ),
+
+CANDIDATES = {
+    "Ridge Regression": lambda: Ridge(alpha=1.0),
+    "Random Forest Regressor": lambda: RandomForestRegressor(
+        n_estimators=200, max_depth=8, min_samples_leaf=5, random_state=RANDOM_STATE, n_jobs=-1
+    ),
+    "Gradient Boosting Regressor": lambda: GradientBoostingRegressor(
+        n_estimators=180, learning_rate=0.05, max_depth=3, min_samples_leaf=5, random_state=RANDOM_STATE
+    ),
+}
+BASELINE_NAME = "Rule-based (stok / rata-rata pemakaian)"
+
+
+def score(y_true, y_pred) -> dict:
+    return {
+        "MAE": float(mean_absolute_error(y_true, y_pred)),
+        "RMSE": float(root_mean_squared_error(y_true, y_pred)),
+        "R2": float(r2_score(y_true, y_pred)),
     }
 
-    results = []
-    best_pipe, best_mae, best_name = None, float("inf"), ""
 
-    for name, reg in candidates.items():
-        pipe = Pipeline([("prep", preprocessor), ("model", reg)])
-        pipe.fit(X_train, y_train)
-        preds = np.clip(pipe.predict(X_test), 0, None)
+def compare_models(df: pd.DataFrame) -> pd.DataFrame:
+    """Cross-validation per siklus stok (GroupKFold) supaya pesanan dari siklus yang sama
+    tidak muncul di data latih dan data uji sekaligus (mencegah kebocoran data)."""
+    X, y, groups = df[ALL_FEATURES], df[TARGET], df["cycle_id"]
+    fold_scores = {name: [] for name in [*CANDIDATES, BASELINE_NAME]}
 
-        mae = mean_absolute_error(y_test, preds)
-        rmse = root_mean_squared_error(y_test, preds)
-        r2 = r2_score(y_test, preds)
-        results.append({"Model": name, "MAE": round(mae, 3), "RMSE": round(rmse, 3), "R2": round(r2, 4)})
+    for train_idx, test_idx in GroupKFold(n_splits=N_FOLDS).split(X, y, groups):
+        X_tr, X_te, y_tr, y_te = X.iloc[train_idx], X.iloc[test_idx], y.iloc[train_idx], y.iloc[test_idx]
+        fold_scores[BASELINE_NAME].append(score(y_te, X_te["est_runway_orders"]))
+        for name, factory in CANDIDATES.items():
+            preds = np.clip(make_pipeline(factory()).fit(X_tr, y_tr).predict(X_te), 0, None)
+            fold_scores[name].append(score(y_te, preds))
 
-        if mae < best_mae:
-            best_mae, best_pipe, best_name = mae, pipe, name
+    rows = []
+    for name, folds in fold_scores.items():
+        f = pd.DataFrame(folds)
+        rows.append({
+            "Model": name,
+            "MAE": f["MAE"].mean(),
+            "MAE_std": f["MAE"].std(),
+            "RMSE": f["RMSE"].mean(),
+            "R2": f["R2"].mean(),
+            "folds": folds,
+        })
+    return pd.DataFrame(rows).sort_values("MAE").reset_index(drop=True)
 
-    print(pd.DataFrame(results).sort_values("MAE").to_markdown(index=False))
-    os.makedirs("../models", exist_ok=True)
-    joblib.dump(best_pipe, "../models/stock_early_warning_model.joblib")
-    print(f"Model terbaik ({best_name}) berhasil disimpan.")
+
+def to_markdown(results: pd.DataFrame, best_name: str, n_rows: int, n_cycles: int) -> str:
+    lines = [
+        f"Evaluasi: {N_FOLDS}-fold GroupKFold per siklus stok, {n_rows} baris dari {n_cycles} siklus habis-restock. "
+        "Baris dengan stok 0 tidak dipakai karena API langsung mengembalikan OUT_OF_STOCK tanpa model.",
+        "",
+        "| Model | MAE (pesanan) | RMSE (pesanan) | R² | Status |",
+        "| :--- | :---: | :---: | :---: | :--- |",
+    ]
+    for _, r in results.iterrows():
+        if r["Model"] == best_name:
+            status = "**Dipilih**"
+        elif r["Model"] == BASELINE_NAME:
+            status = "Baseline tanpa ML"
+        else:
+            status = "Pembanding"
+        name = f"**{r['Model']}**" if r["Model"] == best_name else r["Model"]
+        lines.append(
+            f"| {name} | {id_num(r['MAE'])} ± {id_num(r['MAE_std'])} | {id_num(r['RMSE'])} "
+            f"| {id_num(r['R2'], 3)} | {status} |"
+        )
+    return "\n".join(lines)
+
+
+def id_num(x: float, digits: int = 2) -> str:
+    """Format angka desimal gaya Indonesia (koma sebagai pemisah desimal)."""
+    return f"{x:.{digits}f}".replace(".", ",")
+
+
+def main():
+    df = build_training_dataset(DATA_DIR / "transaksi.csv", DATA_DIR / "stok_harian.csv")
+    df = df[df["stok_saat_ini_pcs"] > 0].reset_index(drop=True)
+    n_cycles = df["cycle_id"].nunique()
+    print(f"Dataset training: {len(df)} baris, {n_cycles} siklus stok")
+
+    results = compare_models(df)
+    ml_only = results[results["Model"] != BASELINE_NAME]
+    best_name = ml_only.iloc[0]["Model"]  # kriteria utama: MAE terkecil
+
+    print(results[["Model", "MAE", "MAE_std", "RMSE", "R2"]].round(3).to_string(index=False))
+
+    best_pipe = make_pipeline(CANDIDATES[best_name]()).fit(df[ALL_FEATURES], df[TARGET])
+
+    MODEL_DIR.mkdir(exist_ok=True)
+    joblib.dump(best_pipe, MODEL_DIR / "stock_early_warning_model.joblib", compress=3)
+    (MODEL_DIR / "model_comparison.json").write_text(
+        json.dumps(
+            {"best_model": best_name, "n_rows": len(df), "n_cycles": n_cycles, "n_folds": N_FOLDS,
+             "results": results.to_dict(orient="records")},
+            indent=2,
+        )
+    )
+    (MODEL_DIR / "model_comparison.md").write_text(to_markdown(results, best_name, len(df), n_cycles) + "\n")
+    print(f"\nModel terbaik: {best_name}. Disimpan ke {MODEL_DIR / 'stock_early_warning_model.joblib'}")
 
 
 if __name__ == "__main__":

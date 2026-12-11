@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+notebooks/
+tests/
+src/
+.pytest_cache/
