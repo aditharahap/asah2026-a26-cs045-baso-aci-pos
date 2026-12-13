@@ -72,6 +72,27 @@ Error `422`: input tidak valid (bahan tidak dikenal, angka negatif, jam di luar 
 Request: `{ "items": [ <request predict-stock>, ... ] }` (1 sampai 20 item).
 Response: `{ "total_items": 2, "perlu_perhatian": 1, "predictions": [ <response predict-stock>, ... ] }`.
 
+### `POST /api/v1/predict-sentiment`
+Mengklasifikasikan satu ulasan menjadi `Positif`, `Negatif`, atau `Campuran`.
+
+Request: `{ "catatan": "Kuahnya enak dan porsinya pas" }`.
+
+Response `200`:
+```json
+{
+  "catatan": "Kuahnya enak dan porsinya pas",
+  "sentimen": "Positif",
+  "confidence_score": 0.81,
+  "is_fallback": false
+}
+```
+`confidence_score` adalah skor ternormalisasi dari keluaran LinearSVC, bukan probabilitas yang dikalibrasi.
+
+### `POST /api/v1/predict-sentiment/batch`
+Request: `{ "ulasan": ["Rasanya enak", "Pesanan datang terlambat"] }` (1 sampai 100 ulasan).
+
+Response `200` berisi `total_ulasan`, rekap jumlah prediksi per label pada `ringkasan`, dan daftar `predictions`. Error `422` jika input kosong, terlalu pendek, atau melebihi batas.
+
 ### `POST /api/v1/chat`
 Chatbot asisten owner dan kasir. Dipanggil oleh back-end, yang menambahkan data stok live.
 

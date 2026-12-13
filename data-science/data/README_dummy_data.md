@@ -46,7 +46,7 @@ Tidak semua item menu muncul di transaksi: menu utama dibuat dominan, dan hanya 
 - Stok awal: Cuangki Lidah 4.200 pcs (2 bal x 2.100), Cuangki Tahu 1.000 pcs (2 bal x 500)
 
 ### Dari referensi eksternal
-- Jam operasional dan bentuk pola keramaian per jam dan per hari diambil dari Google Popular Times kedai. Grafik tersebut berskala relatif (bukan jumlah pengunjung sebenarnya) dan dibaca secara visual, sehingga bobot jam pada script merupakan perkiraan saya.
+- Jam operasional dan bentuk pola keramaian per jam dan per hari diambil dari Google Popular Times kedai ([informasi Google Maps tentang area ramai dan Popular Times](https://support.google.com/maps/answer/11323117?hl=en)). Grafik tersebut berskala relatif (bukan jumlah pengunjung sebenarnya) dan dibaca secara visual, sehingga bobot jam pada script merupakan perkiraan saya. Snapshot, tanggal observasi, dan URL kedai yang dipakai tidak dicatat pada dataset awal; jangan menganggap bobot ini sebagai pengukuran presisi.
 
 ### Asumsi tim (bukan fakta dari UMKM)
 - Rata-rata sekitar 55 pesanan per hari, dengan variasi harian

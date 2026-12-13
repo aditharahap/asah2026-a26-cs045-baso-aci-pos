@@ -1,4 +1,8 @@
 import os
+import json
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
 import pandas as pd
 import numpy as np
 import streamlit as st
@@ -7,6 +11,34 @@ import seaborn as sns
 from sklearn.linear_model import LogisticRegression, LinearRegression
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.metrics import accuracy_score, f1_score, mean_absolute_error, r2_score
+
+
+def klasifikasi_sentimen_batch(ai_engine_url, ulasan):
+    predictions = []
+    for offset in range(0, len(ulasan), 100):
+        batch = ulasan[offset : offset + 100]
+        request = Request(
+            f"{ai_engine_url.rstrip('/')}/api/v1/predict-sentiment/batch",
+            data=json.dumps({"ulasan": batch}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(request, timeout=30) as response:
+            result = json.loads(response.read().decode("utf-8"))
+
+        batch_predictions = result.get("predictions")
+        if not isinstance(batch_predictions, list) or len(batch_predictions) != len(batch):
+            raise ValueError("Respons AI Engine tidak cocok dengan jumlah ulasan yang dikirim.")
+        if any(
+            not isinstance(item, dict)
+            or item.get("sentimen") not in {"Positif", "Negatif", "Campuran"}
+            for item in batch_predictions
+        ):
+            raise ValueError("Respons AI Engine berisi label sentimen yang tidak dikenal.")
+        predictions.extend(batch_predictions)
+
+    return predictions
+
 
 # Konfigurasi Halaman Utama
 st.set_page_config(
@@ -445,6 +477,51 @@ with tab4:
             use_container_width=True,
             hide_index=True
         )
+
+        st.markdown("---")
+        st.subheader("🤖 Prediksi Sentimen dengan Model AI")
+        st.caption(
+            "Kirim ulasan yang sedang difilter ke AI Engine. Prediksi model ditampilkan terpisah "
+            "dari label riset pada CSV; metrik evaluasi hold-out tetap menjadi acuan performa."
+        )
+        ai_engine_url = st.text_input(
+            "URL AI Engine",
+            value=os.getenv("AI_ENGINE_URL", "http://localhost:8000"),
+            help="Jalankan AI Engine lokal atau isi URL deployment yang aktif.",
+            key="sentiment_ai_engine_url",
+        )
+        teks_ulasan = riset_filter['catatan'].fillna("").astype(str).str.strip()
+        ulasan_valid = teks_ulasan.str.len() >= 2
+        ulasan_diproses = riset_filter.loc[ulasan_valid].copy().reset_index(drop=True)
+        if (~ulasan_valid).any():
+            st.info(f"{int((~ulasan_valid).sum())} ulasan kosong atau terlalu pendek akan dilewati.")
+
+        if st.button("Jalankan prediksi sentimen", disabled=ulasan_diproses.empty):
+            st.session_state.pop("sentiment_model_inference", None)
+            try:
+                prediksi = klasifikasi_sentimen_batch(
+                    ai_engine_url,
+                    ulasan_diproses['catatan'].fillna("").astype(str).str.strip().tolist(),
+                )
+                hasil_model = ulasan_diproses[
+                    ['platform', 'tanggal', 'rating', 'menu_dipesan', 'sentimen', 'catatan']
+                ].rename(columns={"sentimen": "label_riset"})
+                hasil_model["prediksi_model"] = [item["sentimen"] for item in prediksi]
+                hasil_model["is_fallback"] = [item["is_fallback"] for item in prediksi]
+                st.session_state["sentiment_model_inference"] = hasil_model
+            except (HTTPError, URLError, TimeoutError, json.JSONDecodeError, ValueError) as exc:
+                st.error(f"Gagal meminta prediksi ke AI Engine: {exc}")
+
+        if "sentiment_model_inference" in st.session_state:
+            hasil_model = st.session_state["sentiment_model_inference"]
+            st.caption(f"Hasil proses terakhir: {len(hasil_model)} ulasan.")
+            if hasil_model["is_fallback"].any():
+                st.warning("Sebagian hasil memakai fallback, bukan model sentimen terlatih.")
+            st.dataframe(
+                hasil_model,
+                use_container_width=True,
+                hide_index=True,
+            )
 
 # ---------------- TAB 5: SIMULASI & PREDIKSI STOK (ML) ----------------
 with tab5:

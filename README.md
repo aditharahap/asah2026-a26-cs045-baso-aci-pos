@@ -50,6 +50,23 @@ Untuk mengulang training: `cd ai-engine && python -m src.train`.
 
 * **Tautan Artefak Model (.joblib):** `[Tempelkan Link Google Drive Model yang sudah di-share ke capstone@student.devacademy.id]`
 
+### 2.3 Pengembangan Model Lanjutan (Side Quest)
+
+1. **Pemeriksaan & Penanganan Ketidakseimbangan Data:**
+   * **Dataset Siklus Stok (`729 baris`):** Distribusi kelas urgensi tidak seimbang, didominasi kondisi `SAFE (>5 pesanan)` sebanyak **684 baris (93,8%)**, sedangkan `WARNING (3–5 pesanan)` hanya **27 baris (3,7%)** dan `CRITICAL (≤2 pesanan)` **18 baris (2,5%)**. Penanganan dilakukan dengan memberikan bobot sampel (`sample_weight = 2,0`) pada baris zona menipis/kritis ($\le 5$ pesanan) agar model tetap akurat menjelang stok habis.
+   * **Dataset Ulasan Pelanggan (`data-science/data/dataRiset.csv`, `200 ulasan`):** Distribusi label sentimen tidak seimbang: **`Positif` 140 (70,0%)**, **`Negatif` 42 (21,0%)**, dan **`Campuran` 18 (9,0%)**. Penanganan dilakukan dengan pembagian data berstrata (`stratify=y`) dan pembobotan kelas otomatis (`class_weight="balanced"`).
+
+2. **Model Tambahan: Klasifikasi Sentimen Ulasan Pelanggan (`POST /api/v1/predict-sentiment`):**
+   * Melatih model NLP berbasis TF-IDF n-gram `(1, 2)` untuk mengklasifikasikan ulasan pelanggan ke dalam 3 kelas (`Positif`, `Negatif`, `Campuran`).
+   * **Evaluasi pada Hold-Out Test Set (20% / 40 ulasan yang disisihkan):**
+
+| Model Sentimen | Accuracy | Macro F1-Score | Weighted F1-Score | Keterangan |
+| :--- | :---: | :---: | :---: | :--- |
+| **LinearSVC (`class_weight="balanced"`, `C=0.5`)** | **0,800** | **0,644** | **0,780** | **Dipilih** (`sentiment_model.joblib`) |
+| Logistic Regression (`class_weight="balanced"`, `C=3.0`) | 0,750 | 0,584 | 0,743 | Pembanding seimbang |
+| Complement Naive Bayes (`alpha=0.5`) | 0,725 | 0,572 | 0,730 | Pembanding probabilistik |
+| Logistic Regression (Default tanpa *class weight*) | 0,825 | 0,553 | 0,776 | Baseline (gagal mendeteksi kelas minoritas `Campuran`, F1 = 0,00) |
+
 ## 3. Serving Model (REST API FastAPI)
 Model disajikan sebagai REST API di folder `ai-engine/` dan dipanggil oleh back-end Express (`backend/src/services/fastApiClient.js`). Detail request dan response ada di [`API_CONTRACT.md`](API_CONTRACT.md).
 
@@ -58,6 +75,8 @@ Model disajikan sebagai REST API di folder `ai-engine/` dan dipanggil oleh back-
 | `GET /health` | Status layanan dan model |
 | `POST /api/v1/predict-stock` | Prediksi satu bahan |
 | `POST /api/v1/predict-stock/batch` | Prediksi beberapa bahan sekaligus |
+| `POST /api/v1/predict-sentiment` | Prediksi sentimen satu ulasan |
+| `POST /api/v1/predict-sentiment/batch` | Prediksi sentimen hingga 100 ulasan |
 | `POST /api/v1/chat` | Chatbot asisten owner dan kasir (lihat bagian 6) |
 | `GET /docs` | Dokumentasi Swagger yang bisa dicoba langsung |
 
@@ -84,13 +103,15 @@ Diakses hanya melalui back-end (`backend/src/services/genAiService.js`), tidak l
 * **Validasi input:** body request divalidasi dengan Joi; input tidak valid dijawab `400` dengan pesan yang jelas.
 
 ## 5. Sumber Dataset, API Publik, dan Library yang Digunakan
-* **Dataset:** Dataset sintetis internal (`transaksi.csv` dan `stok_harian.csv`) yang disusun oleh divisi Data Science berdasarkan hasil wawancara operasional lapangan, takaran resep per porsi, dan pola jam ramai **Kedai Baso Aci Classic Cileungsi** (PIC: Ibu Intan Pransiska). Detail ada di `data-science/README.md`.
-* **API Publik:** Groq API (endpoint kompatibel OpenAI, model default `openai/gpt-oss-20b`, dapat diganti lewat `GROQ_MODEL`) melalui console.groq.com.
-* **Library Python (AI Engine):** lihat `ai-engine/requirements.txt` (scikit-learn, pandas, numpy, joblib, FastAPI, Uvicorn, Pydantic, faiss-cpu, httpx).
-* **Library JavaScript (Back-End):** `express`, `axios`, `joi`, `cors`, `dotenv` (Groq dipanggil dengan `fetch` bawaan Node).
+* **Dataset stok:** `data-science/data/transaksi.csv` dan `stok_harian.csv` adalah data sintetis internal dari wawancara operasional, resep, serta asumsi tim; tidak mewakili transaksi POS asli. Rincian dan skrip pembangkit: [`data-science/README.md`](data-science/README.md) dan [`generate_dummy.py`](data-science/scripts/generate_dummy.py).
+* **Dataset ulasan:** `data-science/data/dataRiset.csv` berisi ulasan yang dicatat dari GoFood, ShopeeFood, dan GrabFood. Tautan ke halaman platform dan keterbatasan pelacakan sumber tiap ulasan dijelaskan di [`data-science/README.md`](data-science/README.md).
+* **Referensi eksternal:** pola jam ramai diobservasi dari [Popular Times Google Maps](https://support.google.com/maps/answer/11323117?hl=en) secara visual; metodenya bersifat perkiraan, bukan data jumlah pengunjung.
+* **API generatif:** [Groq API](https://console.groq.com/docs/api-reference), model default [`openai/gpt-oss-20b`](https://openai.com/index/introducing-gpt-oss/) (dapat diganti lewat `GROQ_MODEL`). Model tersebut open-weight dan disajikan melalui API Groq.
+* **Library Python:** daftar versi ada di [`ai-engine/requirements.txt`](ai-engine/requirements.txt) dan [`data-science/requirements.txt`](data-science/requirements.txt); rujukan utama: [scikit-learn](https://scikit-learn.org/stable/), [Pandas](https://pandas.pydata.org/docs/), [NumPy](https://numpy.org/doc/), [FastAPI](https://fastapi.tiangolo.com/), [Pydantic](https://docs.pydantic.dev/), [FAISS](https://github.com/facebookresearch/faiss), [joblib](https://joblib.readthedocs.io/), [Uvicorn](https://www.uvicorn.org/), dan [HTTPX](https://www.python-httpx.org/).
+* **Library JavaScript:** dependensi tercatat di [`backend/package.json`](backend/package.json); dokumentasi: [Express](https://expressjs.com/), [Axios](https://axios-http.com/), [Joi](https://joi.dev/), [cors](https://github.com/expressjs/cors), dan [dotenv](https://github.com/motdotla/dotenv). Groq dipanggil memakai `fetch` bawaan Node.js.
 
 ## 6. Chatbot Asisten Owner dan Kasir (RAG + Klasifikasi Intent)
-Chatbot untuk pemilik dan kasir menanyakan sisa stok, menu dan harga, resep bahan per menu, temuan penjualan, dan cara memakai aplikasi. Tim AE menyediakan model, AI Engine, dan route back-end `/api/v1/ai/chat`; tampilan chat di aplikasi web dibuat oleh tim Full-Stack berdasarkan `API_CONTRACT.md`.
+Chatbot untuk pemilik dan kasir menanyakan sisa stok, menu dan harga, resep bahan per menu, temuan penjualan, dan cara memakai aplikasi. Tim AE menyediakan model, AI Engine, dan route back-end `/api/v1/ai/chat`; tim Full-Stack menyediakan widget chat mengambang di halaman kasir berdasarkan `API_CONTRACT.md`.
 
 **Alur:** front-end → back-end `POST /api/v1/ai/chat` (menambahkan data stok live dari database) → AI Engine `POST /api/v1/chat` → klasifikasi intent → routing:
 
