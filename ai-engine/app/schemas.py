@@ -38,7 +38,7 @@ class StockPredictResponse(BaseModel):
     estimasi_sisa_pesanan: int
     status: StatusStok
     pesan_peringatan: str
-    trigger_gemini_recommendation: bool
+    trigger_genai_recommendation: bool
     is_fallback: bool = Field(False, description="True jika hasil dari perhitungan cadangan, bukan model")
 
 

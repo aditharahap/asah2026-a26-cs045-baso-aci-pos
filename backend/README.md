@@ -1,12 +1,12 @@
 # Back-end Baso Aci Classic (A26-CS045)
 
 Express + Joi + Socket.IO + PostgreSQL (Supabase/Neon/Render). Semua rute di bawah `/api/v1`.
-Rute AI (`/api/v1/ai/...`, `fastApiClient.js`, `geminiService.js`) milik tim AE.
+Rute AI (`/api/v1/ai/...`, `fastApiClient.js`, `genAiService.js`) milik tim AE.
 
 ## Menjalankan
 Tanpa memasang PostgreSQL (database lokal otomatis di `.pgdata/`):
 ```bash
-cp .env.example .env      # isi FASTAPI_URL dan GEMINI_API_KEY jika ada; DATABASE_URL diabaikan
+cp .env.example .env      # isi FASTAPI_URL dan GROQ_API_KEY jika ada; DATABASE_URL diabaikan
 npm install
 npm run dev:local         # http://localhost:5000
 ```
@@ -32,11 +32,11 @@ Server juga menjalankan migrasi saat `npm start`, jadi deploy ke Render cukup: b
 - Pilihan per item (pedas, panas/es, penyajian) dan checklist isi Baso Aci Komplit (8 pcs dibagi rata).
 
 - Early Warning: setelah pesanan di-commit, back-end menghitung fitur (`src/services/aiFeatures.js`, rumus dari AE),
-  memanggil FastAPI, lalu Gemini saat stok menipis (`src/services/earlyWarningService.js`). Gagal = fallback AE,
-  kasir tidak ikut menunggu. Saran Gemini disimpan di tabel `ai_recommendations`. Detail di `API_CONTRACT.md` bagian 3.
+  memanggil FastAPI, lalu Groq (AI generatif) saat stok menipis (`src/services/earlyWarningService.js`). Gagal = fallback AE,
+  kasir tidak ikut menunggu. Saran AI generatif disimpan di tabel `ai_recommendations`. Detail di `API_CONTRACT.md` bagian 3.
 
 ## Belum ada
-- Ringkasan stok harian Gemini belum dipanggil otomatis dari data harian (endpoint `/ai/daily-summary` sudah ada).
+- Ringkasan stok harian AI generatif belum dipanggil otomatis dari data harian (endpoint `/ai/daily-summary` sudah ada).
 - Login/otorisasi. `POST /demo/reset` hanya aktif jika `ALLOW_DEMO_RESET=true`; matikan di produksi.
 
 ## Menambah resep menu lain

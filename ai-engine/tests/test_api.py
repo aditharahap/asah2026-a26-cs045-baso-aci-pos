@@ -33,7 +33,7 @@ def test_predict_valid():
 def test_stok_habis_tanpa_model():
     r = client.post("/api/v1/predict-stock", json={**BASE, "stok_saat_ini_pcs": 0})
     assert r.json()["status"] == "OUT_OF_STOCK"
-    assert r.json()["trigger_gemini_recommendation"] is True
+    assert r.json()["trigger_genai_recommendation"] is True
 
 
 def test_stok_kecil_memicu_peringatan():

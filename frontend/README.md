@@ -8,7 +8,7 @@ Butuh Node.js 22.12 atau lebih baru.
 
 ## Batasan
 - Data disimpan di browser (localStorage). Sinkron hanya antartab di browser yang sama.
-- Belum tersambung ke back-end, model AI, atau Gemini. `axiosClient` belum dipakai.
+- Belum tersambung ke back-end, model AI, atau AI generatif. `axiosClient` belum dipakai.
 - Data dari file DUMMY tim DS (`src/data/catalog.js`), termasuk harga dan stok awal.
 - `OwnerAnalyticsPage` belum dibuat. Login belum ada.
 

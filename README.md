@@ -6,7 +6,7 @@ Mitra UMKM **Kedai Baso Aci Classic Cileungsi** mengalami kendala pencatatan sto
 
 Untuk menyelesaikan masalah tersebut, modul AI Engineer membangun dua solusi terintegrasi:
 1. **Model Prediksi *Early Warning* Stok (Machine Learning Regresi):** Memprediksi estimasi **sisa pesanan sebelum bahan baku habis** secara *real-time* setiap kali transaksi masuk, lalu memberikan status peringatan (`SAFE`, `WARNING`, `CRITICAL`, `OUT_OF_STOCK`).
-2. **Asisten Operasional Generatif (Google Gemini API):** Memberikan rekomendasi menu alternatif secara otomatis kepada kasir saat bahan utama diperkirakan habis dalam 5 pesanan atau kurang serta menyusun ringkasan evaluasi stok harian untuk pemilik kedai.
+2. **Asisten Operasional Generatif (Groq API):** Memberikan rekomendasi menu alternatif secara otomatis kepada kasir saat bahan utama diperkirakan habis dalam 5 pesanan atau kurang serta menyusun ringkasan evaluasi stok harian untuk pemilik kedai.
 
 ## 2. Tahapan Preprocessing & Perbandingan Model AI
 
@@ -60,20 +60,20 @@ Model disajikan sebagai REST API di folder `ai-engine/` dan dipanggil oleh back-
   ```
 * **Penanganan kegagalan:** jika file model gagal dimuat atau inferensi error, API tetap menjawab dengan perhitungan cadangan (`is_fallback: true`). Jika AI Engine tidak bisa dihubungi dalam 3 detik, back-end memakai perhitungan cadangan yang sama sehingga transaksi kasir tidak terhambat.
 
-## 4. Fitur Generatif AI (Gemini API)
-Diakses hanya melalui back-end (`backend/src/services/geminiService.js`), tidak langsung dari front-end.
+## 4. Fitur Generatif AI (Groq API)
+Diakses hanya melalui back-end (`backend/src/services/genAiService.js`), tidak langsung dari front-end.
 
 | Endpoint back-end | Fungsi |
 | :--- | :--- |
-| `POST /api/v1/ai/early-warning` | Memanggil model prediksi; jika status `WARNING`, `CRITICAL`, atau `OUT_OF_STOCK`, Gemini membuat 1 kalimat saran menu pengganti yang bisa langsung dibacakan kasir |
-| `POST /api/v1/ai/daily-summary` | Gemini membuat ringkasan evaluasi stok harian 2-3 kalimat untuk pemilik kedai |
+| `POST /api/v1/ai/early-warning` | Memanggil model prediksi; jika status `WARNING`, `CRITICAL`, atau `OUT_OF_STOCK`, Groq membuat 1 kalimat saran menu pengganti yang bisa langsung dibacakan kasir |
+| `POST /api/v1/ai/daily-summary` | Groq membuat ringkasan evaluasi stok harian 2-3 kalimat untuk pemilik kedai |
 
 * **Prompt terstruktur:** peran, kondisi, daftar menu yang boleh disebut, aturan format, dan satu contoh (few-shot) agar gaya bahasa konsisten dan model tidak mengarang menu.
-* **Penanganan kegagalan:** jika API key kosong, kuota habis, atau Gemini tidak merespons dalam 8 detik, back-end mengembalikan saran statis per bahan (`source: "static-fallback"`) tanpa membuat aplikasi error.
+* **Penanganan kegagalan:** jika API key kosong, kuota habis, atau Groq tidak merespons dalam 8 detik, back-end mengembalikan saran statis per bahan (`source: "static-fallback"`) tanpa membuat aplikasi error.
 * **Validasi input:** body request divalidasi dengan Joi; input tidak valid dijawab `400` dengan pesan yang jelas.
 
 ## 5. Sumber Dataset, API Publik, dan Library yang Digunakan
 * **Dataset:** Dataset sintetis internal (`transaksi.csv` dan `stok_harian.csv`) yang disusun oleh divisi Data Science berdasarkan hasil wawancara operasional lapangan, takaran resep per porsi, dan pola jam ramai **Kedai Baso Aci Classic Cileungsi** (PIC: Ibu Intan Pransiska). Detail ada di `data-science/README.md`.
-* **API Publik:** Google Gemini API (model default `gemini-3.5-flash-lite`, dapat diganti lewat `GEMINI_MODEL`) melalui Google AI Studio.
+* **API Publik:** Groq API (endpoint kompatibel OpenAI, model default `openai/gpt-oss-20b`, dapat diganti lewat `GROQ_MODEL`) melalui console.groq.com.
 * **Library Python (AI Engine):** lihat `ai-engine/requirements.txt` (scikit-learn, pandas, numpy, joblib, FastAPI, Uvicorn, Pydantic).
-* **Library JavaScript (Back-End):** `express`, `axios`, `joi`, `@google/genai`, `cors`, `dotenv`.
+* **Library JavaScript (Back-End):** `express`, `axios`, `joi`, `cors`, `dotenv` (Groq dipanggil dengan `fetch` bawaan Node).

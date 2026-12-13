@@ -1,13 +1,13 @@
 // Menjalankan Early Warning setelah stok berubah (pesanan masuk, batal, koreksi stok).
 // Urutan: transaksi pesanan di-commit -> fitur dihitung dari database -> model AE dipanggil
-// -> jika perlu, Gemini membuat saran menu -> hasil disiarkan ke layar kasir.
-// Dijalankan di belakang (tidak ditunggu kasir); jika AI gagal, fastApiClient/geminiService
+// -> jika perlu, Groq (AI generatif) membuat saran menu -> hasil disiarkan ke layar kasir.
+// Dijalankan di belakang (tidak ditunggu kasir); jika AI gagal, fastApiClient/genAiService
 // milik AE sudah memakai fallback sehingga alur kasir-dapur tidak berhenti.
 import { getPool } from '../config/db.js';
 import { publish } from '../realtime.js';
 import { BAHAN_MODEL, buildFeatures, loadFeatureInputs } from './aiFeatures.js';
 import { predictStockEarlyWarning } from './fastApiClient.js';
-import { generateMenuRecommendation } from './geminiService.js';
+import { generateMenuRecommendation } from './genAiService.js';
 
 const latest = new Map(); // B01 -> { payload, prediction, recommendation, updatedAt }
 let queue = Promise.resolve();
@@ -44,8 +44,8 @@ async function run(ids) {
   for (const { id, payload, prediction } of results) {
     const previous = latest.get(id);
     let recommendation = null;
-    if (prediction.trigger_gemini_recommendation) {
-      // Gemini hanya dipanggil saat status berubah, supaya kuota gratis tidak cepat habis.
+    if (prediction.trigger_genai_recommendation) {
+      // AI generatif hanya dipanggil saat status berubah, supaya kuota gratis tidak cepat habis.
       const same = previous?.recommendation && previous.prediction.status === prediction.status;
       recommendation = same ? previous.recommendation : await recommend(db, id, payload, prediction);
     }
@@ -67,6 +67,6 @@ async function recommend(db, id, payload, prediction) {
      VALUES ($1, $2, $3, $4, $5, $6, $7)`,
     [id, payload.bahan, prediction.status, prediction.estimasi_sisa_pesanan, recommendation.source,
       recommendation.recommendation, recommendation.isFallback],
-  ).catch((error) => console.error('[Early Warning] gagal menyimpan riwayat Gemini:', error.message));
+  ).catch((error) => console.error('[Early Warning] gagal menyimpan riwayat AI generatif:', error.message));
   return recommendation;
 }

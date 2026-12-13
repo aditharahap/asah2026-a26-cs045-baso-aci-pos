@@ -3,8 +3,8 @@
 Dokumen ini disepakati bersama tim Full-Stack, Data Science, dan AI Engineer sebelum integrasi.
 Bagian yang belum terisi diisi oleh divisi yang bertanggung jawab.
 
-Alur: **Front-end → Back-end (Express) → AI Engine (FastAPI) / Gemini API**.
-Front-end tidak pernah memanggil AI Engine atau Gemini secara langsung.
+Alur: **Front-end → Back-end (Express) → AI Engine (FastAPI) / Groq API**.
+Front-end tidak pernah memanggil AI Engine atau Groq secara langsung.
 
 ---
 
@@ -54,7 +54,7 @@ Response `200`:
   "estimasi_sisa_pesanan": 4,
   "status": "WARNING",
   "pesan_peringatan": "PERINGATAN: Baso Aci Ayam menipis, perkiraan cukup untuk sekitar 4 pesanan lagi.",
-  "trigger_gemini_recommendation": true,
+  "trigger_genai_recommendation": true,
   "is_fallback": false
 }
 ```
@@ -62,8 +62,8 @@ Response `200`:
 | `status` | Arti | Saran tampilan di kasir |
 | :--- | :--- | :--- |
 | `SAFE` | Lebih dari 5 pesanan lagi | Tidak perlu peringatan |
-| `WARNING` | 3 sampai 5 pesanan lagi | Banner kuning + saran menu dari Gemini |
-| `CRITICAL` | 0 sampai 2 pesanan lagi | Banner merah + saran menu dari Gemini |
+| `WARNING` | 3 sampai 5 pesanan lagi | Banner kuning + saran menu dari AI generatif (Groq) |
+| `CRITICAL` | 0 sampai 2 pesanan lagi | Banner merah + saran menu dari AI generatif (Groq) |
 | `OUT_OF_STOCK` | Stok 0 | Menu terkait digelapkan |
 
 Error `422`: input tidak valid (bahan tidak dikenal, angka negatif, jam di luar 0-23, field hilang). Format bawaan FastAPI: `{"detail": [ ... ]}`.
@@ -79,7 +79,7 @@ Response: `{ "total_items": 2, "perlu_perhatian": 1, "predictions": [ <response 
 Prefix: `/api/v1/ai`.
 
 ### `POST /api/v1/ai/early-warning`
-Body sama dengan request `predict-stock` di atas. Back-end memanggil AI Engine (timeout 3 detik, fallback rumus jika gagal), lalu memanggil Gemini jika `trigger_gemini_recommendation` bernilai `true`.
+Body sama dengan request `predict-stock` di atas. Back-end memanggil AI Engine (timeout 3 detik, fallback rumus jika gagal), lalu memanggil Groq jika `trigger_genai_recommendation` bernilai `true`.
 
 Response `200`:
 ```json
@@ -88,14 +88,14 @@ Response `200`:
   "data": {
     "prediction": { "...": "response predict-stock" },
     "recommendation": {
-      "source": "gemini-api",
+      "source": "groq-api",
       "recommendation": "Baso Aci Ayam tinggal sedikit, Kak. Bagaimana kalau coba Baso Rangu Komplit yang sama gurihnya?",
       "isFallback": false
     }
   }
 }
 ```
-`recommendation` bernilai `null` jika status `SAFE`. Jika Gemini gagal atau kuota habis, `source` bernilai `static-fallback` dan `isFallback` bernilai `true`.
+`recommendation` bernilai `null` jika status `SAFE`. Jika Groq gagal atau kuota habis, `source` bernilai `static-fallback` dan `isFallback` bernilai `true`.
 
 ### `POST /api/v1/ai/daily-summary`
 Request:
@@ -107,7 +107,7 @@ Request:
   ]
 }
 ```
-Response `200`: `{ "success": true, "data": { "source": "gemini-api", "summary": "...", "isFallback": false } }`.
+Response `200`: `{ "success": true, "data": { "source": "groq-api", "summary": "...", "isFallback": false } }`.
 
 Error `400` (validasi Joi): `{ "success": false, "message": "Input tidak valid", "errors": ["..."] }`.
 
@@ -156,8 +156,8 @@ Setiap item `/stocks/alerts`: `{ id, name, stock, ordersLeft, status, source, me
 ### Integrasi Early Warning (dikerjakan back-end, bukan front-end)
 Setelah transaksi pesanan di-commit (juga setelah batal dan koreksi stok), back-end menghitung fitur untuk
 setiap bahan utama yang terpakai, memanggil `POST /api/v1/predict-stock` (timeout 3 detik, fallback AE),
-lalu memanggil Gemini jika `trigger_gemini_recommendation` bernilai `true` dan status berubah.
-Saran Gemini disimpan di tabel `ai_recommendations`. Kode: `backend/src/services/aiFeatures.js` dan
+lalu memanggil Groq jika `trigger_genai_recommendation` bernilai `true` dan status berubah.
+Saran AI generatif disimpan di tabel `ai_recommendations`. Kode: `backend/src/services/aiFeatures.js` dan
 `backend/src/services/earlyWarningService.js`.
 
 | Fitur | Cara back-end menghitung |

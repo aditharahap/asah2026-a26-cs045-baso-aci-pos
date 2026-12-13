@@ -168,6 +168,6 @@ test('early warning: pesanan memicu prediksi untuk bahan yang dikenal model (fal
   const alert = (await app.call('GET', '/stocks/alerts')).body.data.find((a) => a.id === 'B02');
   assert.equal(alert.source, 'ai-fallback');
   assert.ok(['WARNING', 'CRITICAL'].includes(alert.status), JSON.stringify(alert));
-  assert.ok(alert.recommendation, 'saran menu (fallback statis Gemini) ikut dikirim');
+  assert.ok(alert.recommendation, 'saran menu (fallback statis AI generatif) ikut dikirim');
   assert.equal(alert.recommendationSource, 'static-fallback');
 });
