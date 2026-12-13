@@ -173,7 +173,7 @@ Respons error rute FS: `{ "success": false, "error": { "code": "...", "message":
 ### Pesanan
 | Method | Rute | Keterangan |
 |---|---|---|
-| GET | `/orders` | Pesanan 24 jam terakhir |
+| GET | `/orders` | Pesanan hari ini (WIB), ditambah pesanan kemarin yang masih `new`/`processing` |
 | POST | `/orders` | Buat pesanan. 201 baru, 200 jika `requestId` sudah ada (`duplicate: true`) |
 | PATCH | `/orders/:id/status` | `{ "status": "processing" \| "completed" \| "cancelled" }` |
 | PATCH | `/orders/:id/picked-up` | Tandai sudah diambil (hanya jika `completed`) |

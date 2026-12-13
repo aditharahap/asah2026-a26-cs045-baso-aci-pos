@@ -39,10 +39,15 @@ export async function getOrder(db, id) {
   return toOrder(rows[0], (await itemsOf(db, [id])).get(id) ?? []);
 }
 
-// Pesanan 24 jam terakhir (cukup untuk layar kasir dan dapur).
+// Pesanan hari ini (WIB) untuk layar kasir dan dapur. Nomor antrean mulai dari 1 setiap hari,
+// jadi pesanan kemarin tidak ditampilkan agar nomornya tidak kembar. Pengecualian: pesanan kemarin
+// yang masih baru/diproses (misal masuk menjelang tengah malam) tetap tampil sampai selesai.
 export async function listRecentOrders(db) {
   const { rows } = await db.query(
-    `SELECT * FROM orders WHERE created_at > now() - interval '24 hours' ORDER BY created_at, number`);
+    `SELECT * FROM orders
+      WHERE business_date = (now() AT TIME ZONE 'Asia/Jakarta')::date
+         OR (status IN ('new', 'processing') AND created_at > now() - interval '24 hours')
+      ORDER BY created_at, number`);
   const items = await itemsOf(db, rows.map((r) => r.id));
   return rows.map((r) => toOrder(r, items.get(r.id) ?? []));
 }
