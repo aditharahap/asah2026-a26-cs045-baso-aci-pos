@@ -4,9 +4,9 @@
 ## 1. Permasalahan yang Diselesaikan oleh Model AI
 Mitra UMKM **Kedai Baso Aci Classic Cileungsi** mengalami kendala pencatatan stok bahan baku utama (`baso_aci_original`, `cuangki_lidah`, `cuangki_tahu`, dan `tiktuk_cikur`) yang masih manual serta terpisahnya komunikasi antara kasir dan dapur. Akibatnya, kasir sering tetap menerima pesanan saat stok bahan baku di dapur sebenarnya sudah menipis atau habis pada jam ramai.
 
-Untuk menyelesaikan masalah tersebut, modul AI Engineer membangun dua solusi terintegrasi:
-1. **Model Prediksi *Early Warning* Stok (Machine Learning Regresi):** Memprediksi estimasi **sisa pesanan sebelum bahan baku habis** secara *real-time* setiap kali transaksi masuk, lalu memberikan status peringatan (`SAFE`, `WARNING`, `CRITICAL`, `OUT_OF_STOCK`).
-2. **Asisten Operasional Generatif (Groq API):** Memberikan rekomendasi menu alternatif secara otomatis kepada kasir saat bahan utama diperkirakan habis dalam 5 pesanan atau kurang serta menyusun ringkasan evaluasi stok harian untuk pemilik kedai.
+Pemisahan **Main Quest** dan **Side Quest** pada proyek ini:
+1. **Main Quest — Model Prediksi *Early Warning* Stok:** Model regresi **Extra Trees** dirancang sebagai pipeline proyek dan dilatih oleh tim menggunakan scikit-learn serta dataset yang dijelaskan di bagian 2. Model ini menghasilkan estimasi **sisa pesanan sebelum bahan baku habis**; API menentukan status peringatan (`SAFE`, `WARNING`, `CRITICAL`, `OUT_OF_STOCK`) dari estimasi tersebut. Groq tidak digunakan untuk menghitung prediksi stok. Jika model tidak tersedia, aplikasi memakai perhitungan cadangan berbasis aturan.
+2. **Side Quest — Fitur Generatif (Groq API):** Fitur tambahan untuk menyusun rekomendasi menu alternatif, ringkasan evaluasi stok harian, dan jawaban chatbot. Groq hanya membantu menghasilkan teks berdasarkan data/konteks; bukan pengganti model prediksi stok buatan tim. Detail implementasi ada di bagian 4 dan 6.
 
 ## 2. Tahapan Preprocessing & Perbandingan Model AI
 
@@ -90,8 +90,8 @@ Model disajikan sebagai REST API di folder `ai-engine/` dan dipanggil oleh back-
   ```
 * **Penanganan kegagalan:** jika file model gagal dimuat atau inferensi error, API tetap menjawab dengan perhitungan cadangan (`is_fallback: true`). Jika AI Engine tidak bisa dihubungi dalam 3 detik, back-end memakai perhitungan cadangan yang sama sehingga transaksi kasir tidak terhambat.
 
-## 4. Fitur Generatif AI (Groq API)
-Diakses hanya melalui back-end (`backend/src/services/genAiService.js`), tidak langsung dari front-end.
+## 4. Side Quest: Fitur Generatif AI (Groq API)
+Fitur tambahan Side Quest ini diakses hanya melalui back-end (`backend/src/services/genAiService.js`), tidak langsung dari front-end. Groq menyusun teks rekomendasi dan ringkasan; estimasi serta status stok tetap berasal dari model prediksi utama dan aturan API, bukan dari Groq.
 
 | Endpoint back-end | Fungsi |
 | :--- | :--- |
@@ -110,8 +110,8 @@ Diakses hanya melalui back-end (`backend/src/services/genAiService.js`), tidak l
 * **Library Python:** daftar versi ada di [`ai-engine/requirements.txt`](ai-engine/requirements.txt) dan [`data-science/requirements.txt`](data-science/requirements.txt); rujukan utama: [scikit-learn](https://scikit-learn.org/stable/), [Pandas](https://pandas.pydata.org/docs/), [NumPy](https://numpy.org/doc/), [FastAPI](https://fastapi.tiangolo.com/), [Pydantic](https://docs.pydantic.dev/), [FAISS](https://github.com/facebookresearch/faiss), [joblib](https://joblib.readthedocs.io/), [Uvicorn](https://www.uvicorn.org/), dan [HTTPX](https://www.python-httpx.org/).
 * **Library JavaScript:** dependensi tercatat di [`backend/package.json`](backend/package.json); dokumentasi: [Express](https://expressjs.com/), [Axios](https://axios-http.com/), [Joi](https://joi.dev/), [cors](https://github.com/expressjs/cors), dan [dotenv](https://github.com/motdotla/dotenv). Groq dipanggil memakai `fetch` bawaan Node.js.
 
-## 6. Chatbot Asisten Owner dan Kasir (RAG + Klasifikasi Intent)
-Chatbot untuk pemilik dan kasir menanyakan sisa stok, menu dan harga, resep bahan per menu, temuan penjualan, dan cara memakai aplikasi. Tim AE menyediakan model, AI Engine, dan route back-end `/api/v1/ai/chat`; tim Full-Stack menyediakan widget chat mengambang di halaman kasir berdasarkan `API_CONTRACT.md`.
+## 6. Side Quest: Chatbot Asisten Owner dan Kasir (RAG + Klasifikasi Intent)
+Chatbot ini merupakan fitur tambahan Side Quest untuk menanyakan sisa stok, menu dan harga, resep bahan per menu, temuan penjualan, dan cara memakai aplikasi. Klasifikasi intent dan pencarian konteks RAG dijalankan oleh komponen yang dilatih/dibangun di proyek; Groq hanya menyusun jawaban bahasa alami dari konteks tersebut. Chatbot tidak menggantikan model prediksi stok utama. Tim AE menyediakan model, AI Engine, dan route back-end `/api/v1/ai/chat`; tim Full-Stack menyediakan widget chat mengambang di halaman kasir berdasarkan `API_CONTRACT.md`.
 
 **Alur:** front-end → back-end `POST /api/v1/ai/chat` (menambahkan data stok live dari database) → AI Engine `POST /api/v1/chat` → klasifikasi intent → routing:
 
