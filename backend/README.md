@@ -4,7 +4,7 @@ Express + Joi + Socket.IO + PostgreSQL (Supabase/Neon/Render). Semua rute di baw
 Rute AI (`/api/v1/ai/...`, `fastApiClient.js`, `genAiService.js`) milik tim AE.
 
 ## Menjalankan
-Tanpa memasang PostgreSQL (database lokal otomatis di `.pgdata/`):
+Tanpa memasang PostgreSQL (database lokal otomatis di `.pgdata/`, port default `5434`; ubah `LOCAL_DB_PORT` di `.env` jika port itu bentrok):
 ```bash
 cp .env.example .env      # isi FASTAPI_URL dan GROQ_API_KEY jika ada; DATABASE_URL diabaikan
 npm install

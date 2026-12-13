@@ -51,3 +51,31 @@ def test_batch():
     assert r.status_code == 200
     assert r.json()["total_items"] == 2
     assert r.json()["perlu_perhatian"] >= 1
+
+
+def test_predict_sentiment():
+    r = client.post(
+        "/api/v1/predict-sentiment",
+        json={"catatan": "Kuahnya enak dan porsinya pas"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["sentimen"] in {"Positif", "Negatif", "Campuran"}
+    assert 0 <= body["confidence_score"] <= 1
+
+
+def test_predict_sentiment_batch():
+    r = client.post(
+        "/api/v1/predict-sentiment/batch",
+        json={"ulasan": ["Rasanya enak", "Pesanan datang terlambat"]},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total_ulasan"] == 2
+    assert sum(body["ringkasan"].values()) == 2
+    assert len(body["predictions"]) == 2
+
+
+def test_predict_sentiment_rejects_invalid_input():
+    assert client.post("/api/v1/predict-sentiment", json={"catatan": "x"}).status_code == 422
+    assert client.post("/api/v1/predict-sentiment/batch", json={"ulasan": []}).status_code == 422

@@ -2,12 +2,13 @@
 // PostgreSQL "embedded" (dari devDependency embedded-postgres) dijalankan dulu,
 // datanya disimpan di backend/.pgdata agar pesanan & stok tetap ada setelah restart.
 // Pakai: npm run dev:local
+import 'dotenv/config';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import EmbeddedPostgres from 'embedded-postgres';
 
 const dataDir = fileURLToPath(new URL('../.pgdata', import.meta.url));
-const port = Number(process.env.LOCAL_DB_PORT) || 5433;
+const port = Number(process.env.LOCAL_DB_PORT) || 5434;
 const db = new EmbeddedPostgres({ databaseDir: dataDir, user: 'baso', password: 'baso', port, persistent: true });
 
 if (!existsSync(`${dataDir}/PG_VERSION`)) await db.initialise();

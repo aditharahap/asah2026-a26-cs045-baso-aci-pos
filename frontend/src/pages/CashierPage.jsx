@@ -7,6 +7,7 @@ import ItemOptionsDialog from '../components/ItemOptionsDialog.jsx';
 import { orderApi } from '../api/orderApi.js';
 import ActionStatusToast, { useAction } from '../components/ActionStatusToast.jsx';
 import StockAlertBanner from '../components/StockAlertBanner.jsx';
+import ChatWidget from '../components/ChatWidget.jsx';
 import { STATUS, money, newId } from '../format.js';
 
 const CATEGORIES = ['Semua', ...new Set(MENUS.map((m) => m.category))];
@@ -182,6 +183,7 @@ export default function CashierPage({ state }) {
         <ItemOptionsDialog menu={editing.menu} initial={editing.line?.options} stockProblem={stockProblem}
           onSave={saveLine} onClose={() => setEditing(null)} />
       )}
+      <ChatWidget />
       <ActionStatusToast action={action} onClose={close} />
     </div>
   );
