@@ -18,7 +18,11 @@ export async function startTestApp() {
   await db.initialise();
   await db.start();
   await db.createDatabase('baso');
-  setPool(new pg.Pool({ connectionString: `postgres://test:test@localhost:${port}/baso` }));
+  const pool = new pg.Pool({ connectionString: `postgres://test:test@localhost:${port}/baso` });
+  // Saat PostgreSQL sementara dimatikan, koneksi idle menerima error 57P01 (dimatikan administrator).
+  // Tanpa penangan ini, pg.Pool melempar error itu sebagai crash dan file test gagal secara acak.
+  pool.on('error', (error) => { if (error.code !== '57P01') console.error('[test pool]', error); });
+  setPool(pool);
   await migrate();
   const { server, io } = createHttpServer(app);
   await new Promise((resolve) => server.listen(0, resolve));

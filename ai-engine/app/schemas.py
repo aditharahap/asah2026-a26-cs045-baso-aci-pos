@@ -56,6 +56,7 @@ class HealthResponse(BaseModel):
     status: Literal["healthy", "degraded"]
     model_ready: bool
     model_name: str | None = None
+    chatbot_ready: bool = False
 
 SentimenLabel = Literal["Positif", "Negatif", "Campuran"]
 
@@ -79,3 +80,35 @@ class BatchSentimentResponse(BaseModel):
     total_ulasan: int
     ringkasan: dict
     predictions: List[SentimentPredictResponse]
+
+# ---------- Chatbot asisten owner dan kasir ----------
+IntentChat = Literal["cek_stok", "info_menu", "analisis_penjualan", "panduan_aplikasi", "di_luar_konteks"]
+
+
+class StokLive(BaseModel):
+    nama: str = Field(..., min_length=1, max_length=60, examples=["Baso Aci Ayam"])
+    stok: int = Field(..., ge=0, examples=[12])
+    status: StatusStok = Field(..., examples=["WARNING"])
+    estimasi_sisa_pesanan: int | None = Field(None, ge=0, examples=[4])
+
+
+class ChatRequest(BaseModel):
+    pertanyaan: str = Field(..., min_length=2, max_length=500, examples=["bahan apa aja yang hampir habis?"])
+    stok: List[StokLive] | None = Field(
+        None, max_length=30, description="Stok live dari back-end. Wajib ada agar intent cek_stok bisa dijawab."
+    )
+
+
+class SumberJawaban(BaseModel):
+    judul: str
+    sumber: str
+    skor: float | None = None
+
+
+class ChatResponse(BaseModel):
+    intent: IntentChat
+    keyakinan_intent: float
+    jawaban: str
+    sumber: List[SumberJawaban]
+    source: Literal["groq-api", "static-fallback", "rule"]
+    is_fallback: bool
