@@ -36,6 +36,10 @@ export const dailySummarySchema = Joi.object({
     .required(),
 });
 
+export const chatSchema = Joi.object({
+  pertanyaan: Joi.string().trim().min(2).max(500).required(),
+});
+
 export function validate(schema) {
   return (req, res, next) => {
     const { error, value } = schema.validate(req.body, { abortEarly: false, stripUnknown: true });

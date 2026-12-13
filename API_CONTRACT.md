@@ -15,7 +15,7 @@ Dokumentasi interaktif (Swagger): `<base-url>/docs`.
 
 ### `GET /health`
 ```json
-{ "status": "healthy", "model_ready": true, "model_name": "Random Forest Regressor" }
+{ "status": "healthy", "model_ready": true, "model_name": "Extra Trees Regressor (Tuned + Critical Weight)", "chatbot_ready": true }
 ```
 `status` bernilai `degraded` jika file model gagal dimuat. API tetap menjawab dengan perhitungan cadangan (`is_fallback: true`).
 
@@ -72,6 +72,33 @@ Error `422`: input tidak valid (bahan tidak dikenal, angka negatif, jam di luar 
 Request: `{ "items": [ <request predict-stock>, ... ] }` (1 sampai 20 item).
 Response: `{ "total_items": 2, "perlu_perhatian": 1, "predictions": [ <response predict-stock>, ... ] }`.
 
+### `POST /api/v1/chat`
+Chatbot asisten owner dan kasir. Dipanggil oleh back-end, yang menambahkan data stok live.
+
+Request:
+```json
+{
+  "pertanyaan": "bahan apa yang hampir habis?",
+  "stok": [
+    { "nama": "Baso Rangu", "stok": 12, "status": "WARNING", "estimasi_sisa_pesanan": 4 }
+  ]
+}
+```
+`pertanyaan` 2 sampai 500 karakter. `stok` opsional (maks. 30 item), tetapi tanpa `stok` pertanyaan intent `cek_stok` dijawab "data stok live belum tersedia".
+
+Response `200`:
+```json
+{
+  "intent": "cek_stok",
+  "keyakinan_intent": 0.87,
+  "jawaban": "Baso Rangu tinggal 12 pcs dan statusnya WARNING, Kak...",
+  "sumber": [ { "judul": "Data stok live", "sumber": "database aplikasi", "skor": null } ],
+  "source": "groq-api",
+  "is_fallback": false
+}
+```
+`intent`: `cek_stok`, `info_menu`, `analisis_penjualan`, `panduan_aplikasi`, atau `di_luar_konteks`. `source`: `groq-api`, `static-fallback` (Groq gagal, jawaban disusun dari konteks), atau `rule` (ditolak atau data tidak ada, tanpa LLM). Error `422` jika input tidak valid.
+
 ---
 
 ## 2. Endpoint AI di Back-end (Express), dipanggil oleh Front-end
@@ -108,6 +135,10 @@ Request:
 }
 ```
 Response `200`: `{ "success": true, "data": { "source": "groq-api", "summary": "...", "isFallback": false } }`.
+
+### `POST /api/v1/ai/chat`
+Request: `{ "pertanyaan": "bahan apa yang hampir habis?" }` (2 sampai 500 karakter). Back-end mengambil stok semua bahan dan status peringatannya dari database, lalu meneruskan ke `POST /api/v1/chat` di AI Engine (timeout 15 detik).
+Response `200`: `{ "success": true, "data": <response /api/v1/chat> }`. Jika AI Engine tidak bisa dihubungi, `data.is_fallback` bernilai `true` dengan jawaban yang meminta pengguna mencoba lagi.
 
 Error `400` (validasi Joi): `{ "success": false, "message": "Input tidak valid", "errors": ["..."] }`.
 

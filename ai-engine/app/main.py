@@ -18,7 +18,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
 from app.features import LABEL_BAHAN, build_feature_row, rule_based_estimate, status_from_estimate
+from app.chatbot import ChatBot
 from app.schemas import (
+    ChatRequest,
+    ChatResponse,
     BatchStockPredictRequest,
     BatchStockPredictResponse,
     HealthResponse,
@@ -54,6 +57,7 @@ def load_model():
 
 
 model, model_name = load_model()
+chatbot = ChatBot()
 
 app = FastAPI(
     title="Stock Early Warning API",
@@ -124,7 +128,12 @@ def root():
 
 @app.get("/health", response_model=HealthResponse, tags=["System"])
 def health_check():
-    return HealthResponse(status="healthy" if model else "degraded", model_ready=model is not None, model_name=model_name)
+    return HealthResponse(
+        status="healthy" if model and chatbot.ready else "degraded",
+        model_ready=model is not None,
+        model_name=model_name,
+        chatbot_ready=chatbot.ready,
+    )
 
 
 @app.post("/api/v1/predict-stock", response_model=StockPredictResponse, tags=["Prediksi"])
@@ -173,3 +182,16 @@ def predict_sentiment_batch(req: BatchSentimentRequest):
     preds = [classify_review(u) for u in req.ulasan]
     summary = {label: sum(p.sentimen == label for p in preds) for label in ("Positif", "Negatif", "Campuran")}
     return BatchSentimentResponse(total_ulasan=len(preds), ringkasan=summary, predictions=preds)
+
+
+@app.post("/api/v1/chat", response_model=ChatResponse, tags=["Chatbot"])
+def chat(req: ChatRequest):
+    """Chatbot asisten owner dan kasir: klasifikasi intent, RAG (FAISS), dan Groq.
+    Pertanyaan di luar urusan kedai ditolak tanpa memanggil LLM."""
+    if not chatbot.ready:
+        return ChatResponse(
+            intent="di_luar_konteks", keyakinan_intent=0.0, sumber=[], source="rule", is_fallback=True,
+            jawaban="Maaf, chatbot sedang tidak tersedia. Coba lagi beberapa saat lagi.",
+        )
+    stok = [s.model_dump() for s in req.stok] if req.stok else None
+    return ChatResponse(**chatbot.answer(req.pertanyaan, stok))

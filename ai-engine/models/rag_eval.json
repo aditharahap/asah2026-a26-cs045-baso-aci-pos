@@ -1,0 +1,207 @@
+{
+  "n": 20,
+  "hit_at_1": 0.85,
+  "hit_at_3": 0.95,
+  "detail": [
+    {
+      "pertanyaan": "harga baso aci komplit berapa",
+      "seharusnya": "Menu Baso Aci Komplit",
+      "top3": [
+        "Opsi isi Baso Aci Komplit",
+        "Menu Baso Aci Komplit",
+        "Bahan Baso Aci Ayam"
+      ],
+      "skor_top1": 0.599
+    },
+    {
+      "pertanyaan": "seblak campur harganya",
+      "seharusnya": "Menu Seblak Campur",
+      "top3": [
+        "Menu Seblak Campur",
+        "Kategori Seblak",
+        "Menu Seblak Baso"
+      ],
+      "skor_top1": 0.726
+    },
+    {
+      "pertanyaan": "paket lengkap pake bahan apa aja",
+      "seharusnya": "Menu Paket Lengkap",
+      "top3": [
+        "Menu Paket Lengkap",
+        "Bahan Pangsit",
+        "Bahan Baso Urat"
+      ],
+      "skor_top1": 0.435
+    },
+    {
+      "pertanyaan": "minuman apa aja yang dijual",
+      "seharusnya": "Kategori Minuman",
+      "top3": [
+        "Menu Teh Tarik Panas / Es",
+        "Menu Teh Tawar Panas / Es",
+        "Menu Milo Panas / Es"
+      ],
+      "skor_top1": 0.219
+    },
+    {
+      "pertanyaan": "topping yang tersedia apa saja",
+      "seharusnya": "Kategori Topping",
+      "top3": [
+        "Menu Topping Baso Urat",
+        "Kategori Topping",
+        "Menu Topping Mie Gelas"
+      ],
+      "skor_top1": 0.368
+    },
+    {
+      "pertanyaan": "menu apa yang pakai baso rangu",
+      "seharusnya": "Bahan Baso Rangu",
+      "top3": [
+        "Bahan Baso Rangu",
+        "Menu Baso Full Rangu",
+        "Menu Baso Rangu Dan Urat"
+      ],
+      "skor_top1": 0.437
+    },
+    {
+      "pertanyaan": "tiktuk cikur dipakai di menu apa",
+      "seharusnya": "Bahan Tiktuk Cikur",
+      "top3": [
+        "Bahan Tiktuk Cikur",
+        "Menu Topping Tiktuk Cikur",
+        "Cara kerja peringatan dini stok"
+      ],
+      "skor_top1": 0.714
+    },
+    {
+      "pertanyaan": "lemon tea berapa",
+      "seharusnya": "Menu Lemon Tea",
+      "top3": [
+        "Menu Lemon Tea",
+        "Kategori Minuman",
+        "Menu Teh Tarik Panas / Es"
+      ],
+      "skor_top1": 0.614
+    },
+    {
+      "pertanyaan": "jam berapa kedai paling rame",
+      "seharusnya": "2. Kapan hari dan jam paling sibuk?",
+      "top3": [
+        "2. Kapan hari dan jam paling sibuk?",
+        "3. Bahan apa yang paling sering habis?",
+        "Cara kerja peringatan dini stok"
+      ],
+      "skor_top1": 0.436
+    },
+    {
+      "pertanyaan": "bahan apa yang paling sering habis",
+      "seharusnya": "3. Bahan apa yang paling sering habis?",
+      "top3": [
+        "3. Bahan apa yang paling sering habis?",
+        "1. Menu apa yang paling laris dan menyumbang omzet terbesar?",
+        "Menu tidak tersedia atau menggelap"
+      ],
+      "skor_top1": 0.478
+    },
+    {
+      "pertanyaan": "menu yang omzetnya paling besar",
+      "seharusnya": "1. Menu apa yang paling laris dan menyumbang omzet terbesar?",
+      "top3": [
+        "1. Menu apa yang paling laris dan menyumbang omzet terbesar?",
+        "Menu Topping Baso Urat Besar",
+        "Menu Topping Sosis Besar"
+      ],
+      "skor_top1": 0.417
+    },
+    {
+      "pertanyaan": "seberapa akurat model prediksi stok",
+      "seharusnya": "4. Seberapa akurat model prediksi stok habis?",
+      "top3": [
+        "4. Seberapa akurat model prediksi stok habis?",
+        "Cara kerja peringatan dini stok",
+        "Koreksi stok bahan"
+      ],
+      "skor_top1": 0.632
+    },
+    {
+      "pertanyaan": "cara batalin pesanan",
+      "seharusnya": "Membatalkan pesanan",
+      "top3": [
+        "Membatalkan pesanan",
+        "Cara kerja peringatan dini stok",
+        "Tentang chatbot asisten"
+      ],
+      "skor_top1": 0.377
+    },
+    {
+      "pertanyaan": "cara menambah stok setelah belanja",
+      "seharusnya": "Koreksi stok bahan",
+      "top3": [
+        "Koreksi stok bahan",
+        "Cara membuat pesanan di halaman Kasir",
+        "Cara kerja peringatan dini stok"
+      ],
+      "skor_top1": 0.714
+    },
+    {
+      "pertanyaan": "status warning artinya apa",
+      "seharusnya": "Arti status peringatan stok",
+      "top3": [
+        "Arti status peringatan stok",
+        "Status pesanan di dapur",
+        "Membatalkan pesanan"
+      ],
+      "skor_top1": 0.518
+    },
+    {
+      "pertanyaan": "kenapa menu menggelap ga bisa dipilih",
+      "seharusnya": "Menu tidak tersedia atau menggelap",
+      "top3": [
+        "Menu tidak tersedia atau menggelap",
+        "Tentang chatbot asisten",
+        "Cara membuat pesanan di halaman Kasir"
+      ],
+      "skor_top1": 0.4
+    },
+    {
+      "pertanyaan": "cara pilih isi baso aci cuma keju",
+      "seharusnya": "Opsi isi Baso Aci Komplit",
+      "top3": [
+        "Opsi isi Baso Aci Komplit",
+        "Cara membuat pesanan di halaman Kasir",
+        "Bahan Baso Aci Keju"
+      ],
+      "skor_top1": 0.543
+    },
+    {
+      "pertanyaan": "tombol mulai masak buat apa",
+      "seharusnya": "Status pesanan di dapur",
+      "top3": [
+        "Status pesanan di dapur",
+        "Membatalkan pesanan",
+        "Reset data demo"
+      ],
+      "skor_top1": 0.468
+    },
+    {
+      "pertanyaan": "saran menu pengganti dari ai",
+      "seharusnya": "Saran menu pengganti dari AI",
+      "top3": [
+        "Saran menu pengganti dari AI",
+        "Cara membuat pesanan di halaman Kasir",
+        "Menu tidak tersedia atau menggelap"
+      ],
+      "skor_top1": 0.825
+    },
+    {
+      "pertanyaan": "reset data demo itu apa",
+      "seharusnya": "Reset data demo",
+      "top3": [
+        "Reset data demo",
+        "Tentang chatbot asisten",
+        "Saran menu pengganti dari AI"
+      ],
+      "skor_top1": 0.654
+    }
+  ]
+}
