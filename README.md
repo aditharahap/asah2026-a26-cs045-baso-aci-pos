@@ -27,14 +27,24 @@ Evaluasi: 5-fold GroupKFold per siklus stok, 729 baris dari 10 siklus habis-rest
 
 | Model | MAE (pesanan) | RMSE (pesanan) | R² | Status |
 | :--- | :---: | :---: | :---: | :--- |
-| **Random Forest Regressor** | 9,92 ± 4,48 | 12,02 | 0,699 | **Dipilih** |
+| **Extra Trees Regressor (Tuned + Critical Weight)** | 8,67 ± 4,30 | 10,74 | 0,753 | **Dipilih** |
+| Random Forest Regressor (Tuned + Critical Weight) | 9,22 ± 4,25 | 11,23 | 0,734 | Pembanding |
+| Random Forest Regressor (Default) | 9,92 ± 4,48 | 12,02 | 0,699 | Pembanding |
 | Gradient Boosting Regressor | 10,23 ± 4,36 | 12,17 | 0,692 | Pembanding |
 | Ridge Regression | 14,35 ± 5,24 | 16,78 | 0,444 | Pembanding |
 | Rule-based (stok / rata-rata pemakaian) | 16,74 ± 4,17 | 23,84 | -0,135 | Baseline tanpa ML |
 
-**Alasan pemilihan:** kriteria utama adalah MAE karena paling mudah dibaca kasir (rata-rata meleset berapa pesanan). Random Forest memiliki MAE terendah dan unggul jelas atas baseline tanpa ML (selisih sekitar 7 pesanan) maupun Ridge. Selisihnya dengan Gradient Boosting kecil dan masih di dalam simpangan antar-fold, sehingga keduanya setara secara praktis; Random Forest dipilih karena MAE rata-ratanya lebih rendah. Model terbaik lalu dilatih ulang dengan seluruh data dan disimpan ke `ai-engine/models/stock_early_warning_model.joblib`.
+**Konfigurasi yang dibandingkan:**
+* **Default vs Tuned:** versi *Tuned* memakai pohon yang lebih dangkal (`max_depth` 4 sampai 5) dan `max_features` 0,7 sampai 0,8 agar tidak terlalu menghafal data latih yang kecil. Random Forest yang di-*tuning* turun dari MAE 9,92 menjadi 9,22.
+* **Critical Weight:** baris dengan sisa ≤ 5 pesanan (zona `WARNING`/`CRITICAL`) diberi bobot 2× saat training, karena kesalahan di zona inilah yang paling merugikan kasir. Pada Extra Trees, pembobotan hampir tidak mengubah MAE keseluruhan (8,68 menjadi 8,67), tetapi **MAE di zona kritis turun dari 2,83 menjadi 2,26 pesanan** (sekitar 20% lebih akurat, dihitung dengan GroupKFold yang sama).
 
-**Keterbatasan:** data training berasal dari data sintetis dengan 10 siklus habis-restock (729 baris), sehingga simpangan antar-fold cukup besar. Bahan `cuangki_lidah` tidak pernah mendekati habis di data, jadi prediksi untuk bahan ini kurang andal. Model belum diuji pada data transaksi asli kedai.
+**Alasan pemilihan:** kriteria utama adalah MAE karena paling mudah dibaca kasir (rata-rata meleset berapa pesanan). **Extra Trees (Tuned + Critical Weight)** memiliki MAE, RMSE, dan R² terbaik, unggul sekitar 8 pesanan dari baseline tanpa ML, dan paling akurat di zona kritis. Model ini lalu dilatih ulang dengan seluruh data **memakai pembobotan yang sama** (fungsi `fit_candidate` di `train.py`), sehingga model yang disajikan API sama dengan model yang dievaluasi. Model disimpan ke `ai-engine/models/stock_early_warning_model.joblib`.
+
+**Keterbatasan:**
+* Data training berasal dari data sintetis dengan 10 siklus habis-restock (729 baris, hanya 45 baris di zona kritis), sehingga simpangan antar-fold cukup besar (± 4 pesanan).
+* Hyperparameter dipilih dengan melihat hasil fold yang sama dengan yang dilaporkan, sehingga skor versi *Tuned* kemungkinan sedikit optimis.
+* Bahan `cuangki_lidah` tidak pernah mendekati habis di data, jadi prediksi untuk bahan ini kurang andal.
+* Model belum diuji pada data transaksi asli kedai.
 
 Untuk mengulang training: `cd ai-engine && python -m src.train`.
 

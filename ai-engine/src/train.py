@@ -149,6 +149,21 @@ CANDIDATES = {
 }
 BASELINE_NAME = "Rule-based (stok / rata-rata pemakaian)"
 
+# Zona kritis: sisa <= 5 pesanan (batas WARNING/CRITICAL di API). Baris di zona ini diberi bobot 2x
+# untuk kandidat "Critical Weight", karena kesalahan di zona ini paling merugikan kasir.
+CRITICAL_ZONE = 5
+CRITICAL_WEIGHT = 2.0
+
+
+def fit_candidate(name: str, X, y) -> Pipeline:
+    """Melatih satu kandidat. Dipakai saat evaluasi DAN saat training final,
+    supaya model yang disimpan sama persis dengan model yang dinilai."""
+    pipe = make_pipeline(CANDIDATES[name]())
+    if "Critical Weight" in name:
+        sw = np.where(np.asarray(y) <= CRITICAL_ZONE, CRITICAL_WEIGHT, 1.0)
+        return pipe.fit(X, y, model__sample_weight=sw)
+    return pipe.fit(X, y)
+
 
 def score(y_true, y_pred) -> dict:
     return {
@@ -167,14 +182,8 @@ def compare_models(df: pd.DataFrame) -> pd.DataFrame:
         X_tr, X_te, y_tr, y_te = X.iloc[train_idx], X.iloc[test_idx], y.iloc[train_idx], y.iloc[test_idx]
         fold_scores[BASELINE_NAME].append(score(y_te, X_te["est_runway_orders"]))
 
-        for name, factory in CANDIDATES.items():
-            pipe = make_pipeline(factory())
-            if "Critical Weight" in name:
-                sw = np.where(y_tr <= 5, 2.0, 1.0)
-                pipe.fit(X_tr, y_tr, model__sample_weight=sw)
-            else:
-                pipe.fit(X_tr, y_tr)
-            preds = np.clip(pipe.predict(X_te), 0, None)
+        for name in CANDIDATES:
+            preds = np.clip(fit_candidate(name, X_tr, y_tr).predict(X_te), 0, None)
             fold_scores[name].append(score(y_te, preds))
 
     rows = []
@@ -231,7 +240,7 @@ def main():
 
     print(results[["Model", "MAE", "MAE_std", "RMSE", "R2"]].round(3).to_string(index=False))
 
-    best_pipe = make_pipeline(CANDIDATES[best_name]()).fit(df[ALL_FEATURES], df[TARGET])
+    best_pipe = fit_candidate(best_name, df[ALL_FEATURES], df[TARGET])
 
     MODEL_DIR.mkdir(exist_ok=True)
     joblib.dump(best_pipe, MODEL_DIR / "stock_early_warning_model.joblib", compress=3)
@@ -240,9 +249,11 @@ def main():
             {"best_model": best_name, "n_rows": len(df), "n_cycles": n_cycles, "n_folds": N_FOLDS,
              "results": results.to_dict(orient="records")},
             indent=2,
-        )
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
     )
-    (MODEL_DIR / "model_comparison.md").write_text(to_markdown(results, best_name, len(df), n_cycles) + "\n")
+    (MODEL_DIR / "model_comparison.md").write_text(to_markdown(results, best_name, len(df), n_cycles) + "\n", encoding="utf-8")
     print(f"\nModel terbaik: {best_name}. Disimpan ke {MODEL_DIR / 'stock_early_warning_model.joblib'}")
 
 
