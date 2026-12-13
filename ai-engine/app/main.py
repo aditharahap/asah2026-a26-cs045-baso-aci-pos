@@ -79,7 +79,7 @@ def predict_one(req: StockPredictRequest) -> StockPredictResponse:
             estimasi_sisa_pesanan=0,
             status="OUT_OF_STOCK",
             pesan_peringatan=f"Stok {nama} HABIS (0 pcs). Menu terkait otomatis dinonaktifkan.",
-            trigger_gemini_recommendation=True,
+            trigger_genai_recommendation=True,
         )
 
     row = build_feature_row(**req.model_dump())
@@ -112,7 +112,7 @@ def predict_one(req: StockPredictRequest) -> StockPredictResponse:
         estimasi_sisa_pesanan=est,
         status=status,
         pesan_peringatan=pesan,
-        trigger_gemini_recommendation=status != "SAFE",
+        trigger_genai_recommendation=status != "SAFE",
         is_fallback=is_fallback,
     )
 

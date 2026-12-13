@@ -30,7 +30,7 @@ function ruleBasedFallback(payload) {
     estimasi_sisa_pesanan: estOrders,
     status,
     pesan_peringatan: `[Mode Cadangan] Perkiraan sisa ${estOrders} pesanan lagi.`,
-    trigger_gemini_recommendation: status !== "SAFE",
+    trigger_genai_recommendation: status !== "SAFE",
     is_fallback: true,
   };
 }

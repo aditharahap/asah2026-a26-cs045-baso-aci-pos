@@ -36,14 +36,14 @@ CREATE TABLE IF NOT EXISTS order_items (
 );
 CREATE INDEX IF NOT EXISTS orders_created_idx ON orders (created_at);
 CREATE INDEX IF NOT EXISTS order_items_order_idx ON order_items (order_id);
--- Riwayat saran menu dari Gemini (atau fallback statis) saat stok menipis.
+-- Riwayat saran menu dari AI generatif (Groq) (atau fallback statis) saat stok menipis.
 CREATE TABLE IF NOT EXISTS ai_recommendations (
   id SERIAL PRIMARY KEY,
   ingredient_id TEXT NOT NULL REFERENCES ingredients(id),
   bahan TEXT NOT NULL,
   status TEXT NOT NULL,
   estimated_orders_left INTEGER,
-  source TEXT NOT NULL,                     -- gemini-api / static-fallback
+  source TEXT NOT NULL,                     -- groq-api / static-fallback
   text TEXT NOT NULL,
   is_fallback BOOLEAN NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()

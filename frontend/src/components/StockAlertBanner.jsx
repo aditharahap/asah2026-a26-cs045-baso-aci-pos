@@ -1,7 +1,7 @@
 const LABEL = { WARNING: 'Menipis', CRITICAL: 'Kritis', OUT_OF_STOCK: 'Habis' };
 const SOURCE = { 'ai-model': 'prediksi AI', 'ai-fallback': 'perkiraan cadangan', rule: 'hitungan sederhana' };
 
-// live = peringatan dari server (model AE + saran Gemini); selain itu hitungan demo di browser.
+// live = peringatan dari server (model AE + saran AI generatif); selain itu hitungan demo di browser.
 export default function StockAlertBanner({ alerts, live = false }) {
   return (
     <section className="alerts">
@@ -17,14 +17,14 @@ export default function StockAlertBanner({ alerts, live = false }) {
             </span>
           </p>
           {a.recommendation && (
-            <p className="gemini-slot">
-              Saran menu pengganti{a.recommendationSource === 'gemini-api' ? ' (Gemini)' : ''}: {a.recommendation}
+            <p className="genai-slot">
+              Saran menu pengganti{a.recommendationSource === 'groq-api' ? ' (AI)' : ''}: {a.recommendation}
             </p>
           )}
         </div>
       ))}
       {!live && alerts.length > 0 && (
-        <p className="gemini-slot">Saran menu pengganti (Gemini): <i>hanya tersedia saat tersambung ke back-end</i></p>
+        <p className="genai-slot">Saran menu pengganti (AI): <i>hanya tersedia saat tersambung ke back-end</i></p>
       )}
     </section>
   );

@@ -1,26 +1,45 @@
-import { GoogleGenAI } from "@google/genai";
+// Fitur generatif AI: saran menu pengganti untuk kasir dan ringkasan stok harian untuk owner.
+// Memakai Groq API (endpoint kompatibel OpenAI) lewat fetch bawaan Node, tanpa library tambahan.
 
-// Nama model bisa diganti lewat .env tanpa mengubah kode (cek daftar model aktif di Google AI Studio)
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-const GEMINI_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS || 8000);
-
-let client = null;
-function getClient() {
-  // Dibuat saat pertama dipakai, supaya server tetap bisa jalan tanpa API key (memakai fallback)
-  if (!process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY belum diisi");
-  if (!client) client = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  return client;
-}
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+// Nama model bisa diganti lewat .env (cek daftar model production di console.groq.com/docs/models)
+const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+const GROQ_TIMEOUT_MS = Number(process.env.GROQ_TIMEOUT_MS || 8000);
 
 async function generateText(prompt) {
-  const request = getClient().models.generateContent({ model: GEMINI_MODEL, contents: prompt });
-  const timeout = new Promise((_, reject) =>
-    setTimeout(() => reject(new Error(`Gemini tidak merespons dalam ${GEMINI_TIMEOUT_MS} ms`)), GEMINI_TIMEOUT_MS)
-  );
-  const response = await Promise.race([request, timeout]);
-  const text = response?.text?.trim();
-  if (!text) throw new Error("Respons Gemini kosong");
-  return text;
+  // API key dibaca saat dipakai, supaya server tetap bisa jalan tanpa key (memakai fallback)
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) throw new Error("GROQ_API_KEY belum diisi");
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), GROQ_TIMEOUT_MS);
+  try {
+    const res = await fetch(GROQ_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        messages: [{ role: "user", content: prompt }],
+        temperature: 0.6,
+        max_completion_tokens: 600,
+        reasoning_effort: "low",
+      }),
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      throw new Error(`Groq HTTP ${res.status}: ${detail.slice(0, 200)}`);
+    }
+    const data = await res.json();
+    const text = data?.choices?.[0]?.message?.content?.trim();
+    if (!text) throw new Error("Respons Groq kosong");
+    return text;
+  } catch (error) {
+    if (error.name === "AbortError") throw new Error(`Groq tidak merespons dalam ${GROQ_TIMEOUT_MS} ms`);
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 const MENU_ALTERNATIF = [
@@ -69,9 +88,9 @@ Jawaban:`.trim();
 export async function generateMenuRecommendation({ bahan, namaTampil, estimasiSisaPesanan, status }) {
   try {
     const text = await generateText(buildRecommendationPrompt({ namaTampil, estimasiSisaPesanan, status }));
-    return { source: "gemini-api", recommendation: text, isFallback: false };
+    return { source: "groq-api", recommendation: text, isFallback: false };
   } catch (error) {
-    console.error("[GeminiService Error]:", error.message);
+    console.error("[GenAI Error]:", error.message);
     return {
       source: "static-fallback",
       recommendation:
@@ -102,9 +121,9 @@ Gunakan hanya angka dari laporan di atas. Bahasa Indonesia yang jelas dan lugas,
 
   try {
     const text = await generateText(prompt);
-    return { source: "gemini-api", summary: text, isFallback: false };
+    return { source: "groq-api", summary: text, isFallback: false };
   } catch (error) {
-    console.error("[Gemini Daily Summary Error]:", error.message);
+    console.error("[GenAI Daily Summary Error]:", error.message);
     const menipis = ringkasanStok
       .filter((i) => i.status !== "SAFE")
       .map((i) => i.bahan)
