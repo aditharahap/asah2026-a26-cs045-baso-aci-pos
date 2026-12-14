@@ -2,6 +2,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { io as connect } from 'socket.io-client';
 import { line, rid, startTestApp } from './helper.js';
+import { getPool } from '../src/config/db.js';
 
 let app;
 before(async () => { app = await startTestApp(); });
@@ -170,4 +171,22 @@ test('early warning: pesanan memicu prediksi untuk bahan yang dikenal model (fal
   assert.ok(['WARNING', 'CRITICAL'].includes(alert.status), JSON.stringify(alert));
   assert.ok(alert.recommendation, 'saran menu (fallback statis AI generatif) ikut dikirim');
   assert.equal(alert.recommendationSource, 'static-fallback');
+});
+
+test('daftar pesanan hanya hari ini agar nomor antrean tidak kembar, kecuali pesanan kemarin yang belum selesai', async () => {
+  const selesaiKemarin = (await order([line('M002', 1, { spice: 'Pedas' })])).body.data;
+  const aktifKemarin = (await order([line('M002', 1, { spice: 'Pedas' })])).body.data;
+  const hariIni = (await order([line('M002', 1, { spice: 'Pedas' })])).body.data;
+  await app.idle();
+  const kemarin = "(now() AT TIME ZONE 'Asia/Jakarta')::date - 1";
+  await getPool().query(
+    `UPDATE orders SET business_date = ${kemarin}, status = 'completed', created_at = now() - interval '2 hours' WHERE id = $1`,
+    [selesaiKemarin.id]);
+  await getPool().query(
+    `UPDATE orders SET business_date = ${kemarin}, created_at = now() - interval '1 hour' WHERE id = $1`, [aktifKemarin.id]);
+
+  const ids = (await app.call('GET', '/orders')).body.data.map((o) => o.id);
+  assert.ok(!ids.includes(selesaiKemarin.id), 'pesanan selesai kemarin tidak tampil');
+  assert.ok(ids.includes(aktifKemarin.id), 'pesanan kemarin yang masih baru tetap tampil');
+  assert.ok(ids.includes(hariIni.id));
 });
