@@ -2,11 +2,24 @@
 **Tim Capstone:** Doa Mamah (ID: A26-CS045)
 
 ## 1. Permasalahan yang Diselesaikan oleh Model AI
-Mitra UMKM **Kedai Baso Aci Classic Cileungsi** mengalami kendala pencatatan stok bahan baku utama (`baso_aci_original`, `cuangki_lidah`, `cuangki_tahu`, dan `tiktuk_cikur`) yang masih manual serta terpisahnya komunikasi antara kasir dan dapur. Akibatnya, kasir sering tetap menerima pesanan saat stok bahan baku di dapur sebenarnya sudah menipis atau habis pada jam ramai.
+Mitra UMKM **Kedai Baso Aci Classic Cileungsi** (pemilik: Ibu Intan Pransiska) mengalami kendala komunikasi pesanan antara kasir dan dapur yang masih manual, serta pengelolaan stok bahan baku utama yang belum terpantau. Akibatnya, bahan baku bisa mendadak habis saat dapur akan menyiapkan pesanan.
+
+**Pengguna sasaran:**
+* **Staf kasir:** menerima pesanan dan perlu tahu lebih awal bahan mana yang hampir habis sebelum menerima pembayaran.
+* **Staf dapur:** menyiapkan pesanan dan mengoreksi stok bahan.
+* **Pemilik kedai:** memantau stok dan memutuskan kapan perlu belanja (restock).
+
+**Penanganan sebelum ada solusi** (hasil wawancara dengan pemilik, 14 Oktober 2026):
+* Kasir mencatat pesanan di kertas, lalu berjalan ke dapur untuk menyerahkannya; kertas pesanan kerap hilang.
+* Stok bahan baku dicatat manual, dan restock kadang terlewat (sekitar 2 kali dalam sebulan).
+* Saat bahan baku mendadak habis di tengah penyiapan makanan, staf harus segera pergi ke pasar untuk membelinya.
+
+Model AI difokuskan pada enam bahan utama yang stoknya dilacak per pcs: `baso_aci_original`, `baso_aci_ayam`, `baso_aci_keju`, `cuangki_lidah`, `cuangki_tahu`, dan `tiktuk_cikur`.
 
 Pemisahan **Main Quest** dan **Side Quest** pada proyek ini:
-1. **Main Quest — Model Prediksi *Early Warning* Stok:** Model regresi **Extra Trees** dirancang sebagai pipeline proyek dan dilatih oleh tim menggunakan scikit-learn serta dataset yang dijelaskan di bagian 2. Model ini menghasilkan estimasi **sisa pesanan sebelum bahan baku habis**; API menentukan status peringatan (`SAFE`, `WARNING`, `CRITICAL`, `OUT_OF_STOCK`) dari estimasi tersebut. Groq tidak digunakan untuk menghitung prediksi stok. Jika model tidak tersedia, aplikasi memakai perhitungan cadangan berbasis aturan.
-2. **Side Quest — Fitur Generatif (Groq API):** Fitur tambahan untuk menyusun rekomendasi menu alternatif, ringkasan evaluasi stok harian, dan jawaban chatbot. Groq hanya membantu menghasilkan teks berdasarkan data/konteks; bukan pengganti model prediksi stok buatan tim. Detail implementasi ada di bagian 4 dan 6.
+1. **Main Quest: Model Prediksi *Early Warning* Stok.** Model regresi **Extra Trees** dirancang sebagai pipeline proyek dan dilatih oleh tim menggunakan scikit-learn serta dataset yang dijelaskan di bagian 2. Model ini menghasilkan estimasi **sisa pesanan sebelum bahan baku habis**; API menentukan status peringatan (`SAFE`, `WARNING`, `CRITICAL`, `OUT_OF_STOCK`) dari estimasi tersebut. Groq tidak digunakan untuk menghitung prediksi stok. Jika model tidak tersedia, aplikasi memakai perhitungan cadangan berbasis aturan.
+2. **Main Quest: Fitur Generatif (Groq API).** Menyusun rekomendasi menu alternatif untuk kasir dan ringkasan evaluasi stok harian untuk pemilik. Groq hanya membantu menghasilkan teks berdasarkan data dan konteks; bukan pengganti model prediksi stok buatan tim. Detail ada di bagian 4.
+3. **Side Quest: Chatbot Asisten, Model Sentimen, dan Pengembangan Model.** Chatbot RAG dengan klasifikasi intent (bagian 6), klasifikasi sentimen ulasan, penanganan ketidakseimbangan kelas, dan penyetelan hyperparameter (bagian 2.3).
 
 ## 2. Tahapan Preprocessing & Perbandingan Model AI
 
@@ -90,8 +103,8 @@ Model disajikan sebagai REST API di folder `ai-engine/` dan dipanggil oleh back-
   ```
 * **Penanganan kegagalan:** jika file model gagal dimuat atau inferensi error, API tetap menjawab dengan perhitungan cadangan (`is_fallback: true`). Jika AI Engine tidak bisa dihubungi dalam 3 detik, back-end memakai perhitungan cadangan yang sama sehingga transaksi kasir tidak terhambat.
 
-## 4. Side Quest: Fitur Generatif AI (Groq API)
-Fitur tambahan Side Quest ini diakses hanya melalui back-end (`backend/src/services/genAiService.js`), tidak langsung dari front-end. Groq menyusun teks rekomendasi dan ringkasan; estimasi serta status stok tetap berasal dari model prediksi utama dan aturan API, bukan dari Groq.
+## 4. Main Quest: Fitur Generatif AI (Groq API)
+Fitur generatif ini diakses hanya melalui back-end (`backend/src/services/genAiService.js`), tidak langsung dari front-end. Groq menyusun teks rekomendasi dan ringkasan; estimasi serta status stok tetap berasal dari model prediksi utama dan aturan API, bukan dari Groq.
 
 | Endpoint back-end | Fungsi |
 | :--- | :--- |
