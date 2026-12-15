@@ -258,8 +258,7 @@ def bangun_model_stok(df_stok):
 
 # ================= HEADER, SUMBER DATA & FILTER =================
 def reset_filter():
-    for k in ("f_tgl", "f_channel", "f_kategori", "f_bayar"):
-        st.session_state.pop(k, None)
+    st.session_state["rv"] = st.session_state.get("rv", 0) + 1
 
 h_judul, h_sumber, h_filter, h_reset = st.columns([7.2, 1.5, 1.2, 1], vertical_alignment="center")
 with h_judul:
@@ -349,13 +348,14 @@ daftar_channel = sorted(df_trx['channel'].unique().tolist())
 daftar_kategori = sorted(df_trx['kategori'].unique().tolist())
 daftar_bayar = sorted(df_trx['metode_bayar'].unique().tolist())
 
+rv = st.session_state.get("rv", 0)
 with h_filter:
     st.markdown("<div style='height: 3px;'></div>", unsafe_allow_html=True)
     with st.popover("Filters", width='stretch'):
-        rentang_tgl = st.date_input("Rentang tanggal", [min_tgl, max_tgl], min_value=min_tgl, max_value=max_tgl, key="f_tgl")
-        pilih_channel = st.multiselect("Channel pemesanan", daftar_channel, default=daftar_channel, key="f_channel")
-        pilih_kategori = st.multiselect("Kategori menu", daftar_kategori, default=daftar_kategori, key="f_kategori")
-        pilih_bayar = st.multiselect("Metode pembayaran", daftar_bayar, default=daftar_bayar, key="f_bayar")
+        rentang_tgl = st.date_input("Rentang tanggal", [min_tgl, max_tgl], min_value=min_tgl, max_value=max_tgl, key=f"f_tgl_{rv}")
+        pilih_channel = st.multiselect("Channel pemesanan", daftar_channel, default=daftar_channel, key=f"f_channel_{rv}")
+        pilih_kategori = st.multiselect("Kategori menu", daftar_kategori, default=daftar_kategori, key=f"f_kategori_{rv}")
+        pilih_bayar = st.multiselect("Metode pembayaran", daftar_bayar, default=daftar_bayar, key=f"f_bayar_{rv}")
 with h_reset:
     st.markdown("<div style='height: 3px;'></div>", unsafe_allow_html=True)
     st.button("Reset", on_click=reset_filter, width='stretch')
