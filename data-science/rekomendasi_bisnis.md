@@ -13,7 +13,7 @@ Dokumen ini menjawab 4 pertanyaan bisnis pada `notebooks/01_eda_business_analysi
 
 **Rekomendasi**
 - Jadikan Baso Aci Komplit menu andalan: jaga ketersediaannya setiap hari dan tampilkan paling menonjol.
-- Tawarkan paket bundling **Baso Aci Komplit + Teh Manis** untuk menaikkan nilai per pesanan (rata-rata saat ini sekitar Rp30.203 per pesanan).
+- Baru 21,6% pesanan Baso Aci Komplit yang disertai Teh Manis, sehingga paket bundling keduanya layak dicoba sebagai peluang *cross-sell* (rata-rata nilai per pesanan saat ini sekitar Rp30.203). Dampaknya terhadap nilai per pesanan belum terbukti dari data dan perlu diuji dengan data kasir asli.
 
 ## 2. Kapan hari dan jam paling sibuk?
 
@@ -41,9 +41,16 @@ Dokumen ini menjawab 4 pertanyaan bisnis pada `notebooks/01_eda_business_analysi
 ## 4. Seberapa akurat model prediksi stok habis?
 
 **Temuan**
-- Klasifikasi risiko stok habis: Logistic Regression akurasi 0,995, Random Forest 0,981. Regresi pemakaian harian: R² sekitar 0,422.
+- Klasifikasi risiko stok habis: Logistic Regression akurasi 0,995, Random Forest 0,981. Regresi pemakaian harian: Random Forest Regressor (terpilih) MAE 10,21 pcs dan R² 0,514, lebih baik dari Linear Regression (R² 0,422).
 - **Keterbatasan:** kejadian stok habis sedikit (hanya 18 kasus positif pada data uji), dan fitur `stok_awal_hari` bernilai 0 otomatis berarti stok habis, sehingga skor tinggi berpotensi dipengaruhi kebocoran informasi (*leakage*), bukan semata kemampuan model.
 
 **Rekomendasi**
 - Gunakan prediksi sebagai **peringatan dini** untuk memandu pengecekan stok, bukan sebagai keputusan otomatis.
 - Latih ulang dan evaluasi model dengan data kasir asli begitu tersedia.
+
+## 5. Sumber dan Status Verifikasi Data Dasar
+
+- **Bersumber dari pemilik kedai:** daftar menu dan harga (dari buku menu kedai), takaran resep per porsi untuk Baso Aci, Cuangki Lidah, Cuangki Tahu, dan Tiktuk Cikur, serta stok awal sebagian bahan.
+- **Asumsi tim yang belum diverifikasi ke pemilik:** takaran dan stok awal Baso Rangu, Baso Urat, dan Pangsit, pola jam dan hari ramai, jumlah pesanan per hari, proporsi menu, dan jadwal restock. Karena itu temuan tentang bahan yang sering habis (termasuk `baso_rangu` dan `baso_urat`) bergantung pada asumsi stok tersebut dan dibaca sebagai arah awal, bukan fakta kedai.
+- **Waktu dan cara perolehan:** foto buku menu, takaran resep per porsi, dan daftar stok awal diterima dari pemilik lewat WhatsApp pada 9 November 2026; detail konversi satuan (isi per bal dan satuan tiktuk cikur) ditanyakan ke pemilik pada hari yang sama. Data dasar bersumber langsung dari pemilik, sedangkan temuan dan rekomendasi pada dokumen ini merupakan hasil analisis tim dan belum ditinjau oleh pemilik.
+- Rincian lengkap sumber dan asumsi ada di `data/README_dummy_data.md`.
