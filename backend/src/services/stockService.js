@@ -14,9 +14,59 @@ export function adjustStock(id, delta) {
   return withTransaction(async (db) => {
     const { rows } = await db.query('SELECT stock FROM ingredients WHERE id = $1 FOR UPDATE', [id]);
     if (!rows[0]) throw new AppError(404, 'INGREDIENT_NOT_FOUND', 'Bahan tidak ditemukan');
-    await db.query('UPDATE ingredients SET stock = GREATEST(0, stock + $2) WHERE id = $1', [id, delta]);
+    const { rows: [after] } = await db.query(
+      'UPDATE ingredients SET stock = GREATEST(0, stock + $2) WHERE id = $1 RETURNING stock', [id, delta]);
+    await recordMovement(db, { id, type: 'adjust', before: rows[0].stock, after: after.stock });
     return (await listStocks(db)).find((s) => s.id === id);
   });
+}
+
+// Riwayat stok: hanya dicatat jika stok benar-benar berubah.
+async function recordMovement(db, { id, type, before, after, note = null }) {
+  if (before === after) return null;
+  const { rows } = await db.query(
+    `INSERT INTO stock_movements (ingredient_id, type, qty, stock_before, stock_after, note)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`, [id, type, after - before, before, after, note]);
+  return rows[0].id;
+}
+
+const toMovement = (r) => ({
+  id: r.id, ingredientId: r.ingredient_id, name: r.name, type: r.type, qty: r.qty,
+  stockBefore: r.stock_before, stockAfter: r.stock_after, note: r.note,
+  createdAt: new Date(r.created_at).getTime(),
+});
+
+// Barang masuk dari belanja/pemasok. Stok bertambah dan tercatat di riwayat.
+export function restockIngredient(id, qty, note) {
+  return withTransaction(async (db) => {
+    const { rows } = await db.query('SELECT stock FROM ingredients WHERE id = $1 FOR UPDATE', [id]);
+    if (!rows[0]) throw new AppError(404, 'INGREDIENT_NOT_FOUND', 'Bahan tidak ditemukan');
+    const { rows: [after] } = await db.query(
+      'UPDATE ingredients SET stock = stock + $2 WHERE id = $1 RETURNING stock', [id, qty]);
+    const movementId = await recordMovement(db, {
+      id, type: 'restock', before: rows[0].stock, after: after.stock, note: note || null });
+    const { rows: [movement] } = await db.query(
+      `SELECT sm.*, i.name FROM stock_movements sm JOIN ingredients i ON i.id = sm.ingredient_id
+       WHERE sm.id = $1`, [movementId]);
+    return { stock: (await listStocks(db)).find((s) => s.id === id), movement: toMovement(movement) };
+  });
+}
+
+// Riwayat terbaru dulu. Filter opsional: bahan, jenis, tanggal (WIB) dari-sampai.
+export async function listMovements({ ingredientId, type, from, to, limit = 100 } = {}, db = getPool()) {
+  const where = [];
+  const params = [];
+  const add = (sql, value) => { params.push(value); where.push(sql.replace('?', `$${params.length}`)); };
+  if (ingredientId) add('sm.ingredient_id = ?', ingredientId);
+  if (type) add('sm.type = ?', type);
+  if (from) add("(sm.created_at AT TIME ZONE 'Asia/Jakarta')::date >= ?::date", from);
+  if (to) add("(sm.created_at AT TIME ZONE 'Asia/Jakarta')::date <= ?::date", to);
+  params.push(limit);
+  const { rows } = await db.query(
+    `SELECT sm.*, i.name FROM stock_movements sm JOIN ingredients i ON i.id = sm.ingredient_id
+     ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+     ORDER BY sm.created_at DESC, sm.id DESC LIMIT $${params.length}`, params);
+  return rows.map(toMovement);
 }
 
 // Peringatan stok: bahan yang dikenal model AE memakai hasil Early Warning (model FastAPI, atau

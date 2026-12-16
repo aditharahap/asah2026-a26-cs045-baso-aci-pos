@@ -2,9 +2,13 @@ import { useEffect, useState } from 'react';
 import { USE_API, useConnected, useLiveState } from './api/orderApi.js';
 import CashierPage from './pages/CashierPage.jsx';
 import KitchenPage from './pages/KitchenPage.jsx';
+import RestockPage from './pages/RestockPage.jsx';
+import OwnerAnalyticsPage from './pages/OwnerAnalyticsPage.jsx';
 import { onCartChange, pendingCount } from './data/cartStore.js';
 
-const currentPage = () => (window.location.hash === '#/dapur' ? 'dapur' : 'kasir');
+const PAGES = { '#/dapur': 'dapur', '#/stok': 'stok', '#/laporan': 'laporan' };
+const currentPage = () => PAGES[window.location.hash] ?? 'kasir';
+const TITLES = { dapur: 'Dapur', stok: 'Stok', laporan: 'Laporan' };
 
 export default function App() {
   const [page, setPage] = useState(currentPage);
@@ -13,13 +17,15 @@ export default function App() {
   const [pending, setPending] = useState(pendingCount);
   useEffect(() => onCartChange(() => setPending(pendingCount())), []);
 
-  // Peringatan saat kasir pindah ke Dapur padahal pesanan belum dikirim.
-  function leaveCashier(e) {
+  // Peringatan saat kasir pindah halaman padahal pesanan belum dikirim.
+  function leaveCashier(e, target = 'dapur') {
     if (page !== 'kasir' || !pending) return;
     const ok = window.confirm(`Ada ${pending} item yang BELUM dikirim ke dapur.\n\n`
-      + 'Tetap pindah ke halaman Dapur? Pesanan tidak hilang dan akan muncul lagi saat kembali ke Kasir.');
+      + `Tetap pindah ke halaman ${TITLES[target]}? Pesanan tidak hilang dan akan muncul lagi saat kembali ke Kasir.`);
     if (!ok) e.preventDefault();
   }
+  const pages = { dapur: KitchenPage, stok: RestockPage, laporan: OwnerAnalyticsPage };
+  const Page = pages[page] ?? CashierPage;
 
   useEffect(() => {
     const onChange = () => { setPage(currentPage()); window.scrollTo(0, 0); };
@@ -37,13 +43,16 @@ export default function App() {
               {pending} belum dikirim</span>}
           </a>
           <a href="#/dapur" className={page === 'dapur' ? 'active' : ''} onClick={leaveCashier}>Dapur</a>
+          <a href="#/stok" className={page === 'stok' ? 'active' : ''} onClick={(e) => leaveCashier(e, 'stok')}>Stok</a>
+          <a href="#/laporan" className={page === 'laporan' ? 'active' : ''}
+            onClick={(e) => leaveCashier(e, 'laporan')}>Laporan</a>
         </nav>
         {USE_API
           ? <span className={`demo ${connected ? '' : 'offline'}`} role="status">
             {connected ? 'Terhubung ke server' : 'Terputus, mencoba menyambung ulang…'}</span>
           : <span className="demo">Mode demo · data tiruan di browser ini</span>}
       </header>
-      {!state ? <p className="loading" role="status">Menghubungkan ke server…</p> : page === 'dapur' ? <KitchenPage state={state} /> : <CashierPage state={state} />}
+      {!state ? <p className="loading" role="status">Menghubungkan ke server…</p> : <Page state={state} />}
     </>
   );
 }

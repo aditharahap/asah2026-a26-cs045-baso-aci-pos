@@ -17,7 +17,7 @@ npm install
 npm run migrate           # buat tabel + samakan katalog menu/resep (stok yang ada tidak diubah)
 npm run dev               # http://localhost:5000
 ```
-`npm test` menjalankan 22 tes dengan PostgreSQL sementara dan fallback AI (tidak perlu database, FastAPI, atau API key).
+`npm test` menjalankan 32 tes dengan PostgreSQL sementara dan fallback AI (tidak perlu database, FastAPI, atau API key).
 
 **Pengguna Mac:** port 5000 dipakai AirPlay Receiver. Isi `PORT=5001` di `.env` (dan
 `VITE_API_BASE_URL=http://localhost:5001/api/v1` di front-end), atau matikan AirPlay Receiver di System Settings.
@@ -34,6 +34,11 @@ Server juga menjalankan migrasi saat `npm start`, jadi deploy ke Render cukup: b
 - Early Warning: setelah pesanan di-commit, back-end menghitung fitur (`src/services/aiFeatures.js`, rumus dari AE),
   memanggil FastAPI, lalu Groq (AI generatif) saat stok menipis (`src/services/earlyWarningService.js`). Gagal = fallback AE,
   kasir tidak ikut menunggu. Saran AI generatif disimpan di tabel `ai_recommendations`. Detail di `API_CONTRACT.md` bagian 3.
+- Restock dan riwayat stok: `POST /stocks/:id/restock` menambah stok dan mencatatnya di tabel `stock_movements`
+  (koreksi manual `PATCH /stocks/:id/adjust` juga ikut tercatat sebagai `adjust`). Riwayat di `GET /stocks/movements`.
+- Laporan penjualan pemilik: `GET /reports/sales` (harian per jam, bulanan per tanggal, menu terlaris, kategori,
+  bahan terpakai vs restock). Harga disimpan di `order_items.unit_price` saat pesanan dibuat; pesanan lama diisi
+  harga menu saat migrasi.
 
 ## Belum ada
 - Ringkasan stok harian AI generatif belum dipanggil otomatis dari data harian (endpoint `/ai/daily-summary` sudah ada).

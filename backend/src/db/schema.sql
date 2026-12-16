@@ -48,3 +48,20 @@ CREATE TABLE IF NOT EXISTS ai_recommendations (
   is_fallback BOOLEAN NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Riwayat perubahan stok selain pesanan: restock (barang masuk) dan koreksi manual.
+CREATE TABLE IF NOT EXISTS stock_movements (
+  id SERIAL PRIMARY KEY,
+  ingredient_id TEXT NOT NULL REFERENCES ingredients(id),
+  type TEXT NOT NULL CHECK (type IN ('restock', 'adjust')),
+  qty INTEGER NOT NULL,                     -- perubahan nyata: + masuk, - keluar (pcs)
+  stock_before INTEGER NOT NULL,
+  stock_after INTEGER NOT NULL,
+  note TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS stock_movements_created_idx ON stock_movements (created_at);
+-- Harga saat pesanan dibuat, agar laporan penjualan tidak berubah jika harga menu diganti.
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS unit_price INTEGER CHECK (unit_price >= 0);
+-- Pesanan lama (sebelum kolom ada) diisi harga menu yang tersimpan saat migrasi.
+UPDATE order_items oi SET unit_price = m.price FROM menus m
+ WHERE oi.menu_id = m.id AND oi.unit_price IS NULL;
