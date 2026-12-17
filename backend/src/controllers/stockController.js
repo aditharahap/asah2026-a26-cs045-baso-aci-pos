@@ -25,6 +25,7 @@ export const restock = wrap(async (req, res) => {
 export const movements = wrap(async (req, res) => res.json({
   success: true, data: await stocks.listMovements(req.validQuery),
 }));
+export const shopping = wrap(async (req, res) => res.json({ success: true, data: await stocks.shoppingList() }));
 export const menus = wrap(async (req, res) => res.json({
   success: true, data: [...(await loadMenus(getPool())).values()],
 }));

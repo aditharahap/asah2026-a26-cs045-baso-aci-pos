@@ -11,7 +11,9 @@ Butuh Node.js 22.12 atau lebih baru.
 - Belum tersambung ke back-end, model AI, atau AI generatif. `axiosClient` belum dipakai.
 - Data dari file DUMMY tim DS (`src/data/catalog.js`), termasuk harga dan stok awal.
 - Halaman Stok (`#/stok`, restock + riwayat) dan Laporan (`#/laporan`, `OwnerAnalyticsPage`) butuh back-end;
-  di mode demo hanya tampil pemberitahuan. Login belum ada.
+  di mode demo hanya tampil pemberitahuan. Daftar Belanja Otomatis di halaman Stok tetap tampil di mode demo
+  (hitungan sederhana). Login belum ada.
+- Panduan pengguna ada di menu Panduan (`#/panduan`) dan di `PANDUAN_PENGGUNA.md` (root repo).
 
 ## Pilihan per menu (`src/data/options.js`, daftar menu = USULAN)
 - Makanan dan camilan: Pedas / Sedang / Tidak Pedas (wajib), Makan di Tempat / Bungkus.

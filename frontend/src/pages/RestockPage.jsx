@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { INGREDIENTS } from '../data/catalog.js';
 import { USE_API } from '../api/orderApi.js';
 import { ownerApi } from '../api/ownerApi.js';
 import ActionStatusToast, { useAction } from '../components/ActionStatusToast.jsx';
+import ShoppingList from '../components/ShoppingList.jsx';
 
 const TYPE = { restock: 'Restock', adjust: 'Koreksi' };
 const timeFmt = new Intl.DateTimeFormat('id-ID', {
@@ -18,6 +19,16 @@ export default function RestockPage({ state }) {
   const [filter, setFilter] = useState({ ingredientId: '', type: '' });
   const [history, setHistory] = useState({ rows: [], error: null, loading: true });
   const { action, close, run } = useAction();
+  const qtyInput = useRef(null);
+
+  // Dari daftar belanja: isi form dengan saran beli, lalu pengguna cukup cek dan tekan Simpan.
+  function pick(id, amount) {
+    setIngredientId(id);
+    setQty(String(amount));
+    setNote('Dari daftar belanja');
+    qtyInput.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    qtyInput.current?.focus({ preventScroll: true });
+  }
 
   const n = Number(qty);
   const valid = Number.isInteger(n) && n >= 1 && n <= 100000 && note.length <= 200;
@@ -48,6 +59,7 @@ export default function RestockPage({ state }) {
   return (
     <div className="owner">
       {!USE_API && <p className="notice">Mode demo: restock dan riwayat hanya tersedia saat tersambung ke back-end.</p>}
+      <ShoppingList state={state} onPick={pick} disabled={busy || !USE_API} />
       <div className="owner-grid">
         <form className="card restock-form" onSubmit={submit}>
           <h2>Catat Restock</h2>
@@ -60,7 +72,7 @@ export default function RestockPage({ state }) {
           <p className="muted">Stok sekarang: <b>{current ?? '-'} pcs</b>
             {valid && current != null && <> → setelah restock <b>{current + n} pcs</b></>}</p>
           <label>Jumlah masuk (pcs)
-            <input type="number" min="1" max="100000" inputMode="numeric" required value={qty}
+            <input ref={qtyInput} type="number" min="1" max="100000" inputMode="numeric" required value={qty}
               onChange={(e) => setQty(e.target.value)} disabled={busy} placeholder="mis. 200" />
           </label>
           <label>Catatan <small>(opsional)</small>

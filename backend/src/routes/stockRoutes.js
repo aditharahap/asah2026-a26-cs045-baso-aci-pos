@@ -10,6 +10,7 @@ const router = Router();
 router.get('/menus', stocks.menus);
 router.get('/stocks', stocks.list);
 router.get('/stocks/alerts', stocks.alerts);
+router.get('/stocks/shopping-list', stocks.shopping);
 router.get('/stocks/movements', validateQuery(movementsQuery), stocks.movements);
 router.post('/stocks/:id/restock', validate(idParam, 'params'), validate(restockSchema), stocks.restock);
 router.patch('/stocks/:id/adjust', validate(idParam, 'params'), validate(adjustStockSchema), stocks.adjust);

@@ -2,6 +2,7 @@ import { getPool, withTransaction } from '../config/db.js';
 import { AppError } from '../middleware/errors.js';
 import { alertStatus } from '../domain/recipes.js';
 import { latestPredictions } from './earlyWarningService.js';
+import { buildShoppingList } from '../domain/shopping.js';
 
 export async function listStocks(db = getPool()) {
   const { rows } = await db.query('SELECT id, name, initial_stock, stock FROM ingredients ORDER BY id');
@@ -98,6 +99,12 @@ export async function stockAlerts(db = getPool()) {
       source: 'rule', message: null, recommendation: null, recommendationSource: null,
     };
   }).filter((a) => a.status !== 'SAFE');
+}
+
+// Daftar belanja otomatis dari peringatan stok (model AE / fallback / aturan).
+export async function shoppingList(db = getPool()) {
+  const [alerts, stocks] = await Promise.all([stockAlerts(db), listStocks(db)]);
+  return { generatedAt: Date.now(), items: buildShoppingList(alerts, stocks) };
 }
 
 export async function resetDemo() {
