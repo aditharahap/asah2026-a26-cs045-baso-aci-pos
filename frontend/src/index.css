@@ -221,3 +221,21 @@ h3 small { font-weight: 500; color: #67806d; }
   .owner { padding: 12px 12px 90px; }
   .topbar a { padding: 10px 12px; }
 }
+
+/* Daftar belanja otomatis */
+.shopping { border-color: #dac77e; }
+.shopping .sub { display: block; color: #666b63; font-size: 12px; font-weight: 400; }
+.badge.OUT_OF_STOCK { background: #a63434; color: #fff; } .badge.CRITICAL { background: #f9d9d5; } .badge.WARNING { background: #f3e8c7; }
+.button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid #bfc2bc;
+  border-radius: 8px; background: #fff; color: inherit; text-decoration: none; font-weight: 700; }
+.filters button { min-height: 44px; padding: 0 14px; font-weight: 700; }
+button.small { min-height: 36px; padding: 0 10px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.ok-note { margin: 0; padding: 10px 14px; border-radius: 9px; background: #d7eadf; color: #2d5d43; font-size: 14px; }
+
+/* Halaman Panduan */
+.guide ol, .guide ul { margin: 6px 0 12px; padding-left: 22px; line-height: 1.55; font-size: 15px; }
+.guide li { margin-bottom: 5px; }
+.guide-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.guide-nav a { padding: 9px 16px; border-radius: 20px; background: #fff; border: 1px solid #c9ccc6; color: inherit; text-decoration: none; font-weight: 700; }
+.signs { margin: 0; } .signs div { padding: 8px 0; border-bottom: 1px solid #e3e4e0; }
+.signs dt { font-weight: 700; } .signs dd { margin: 2px 0 0; color: #50564e; font-size: 14px; }

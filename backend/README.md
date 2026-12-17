@@ -17,7 +17,7 @@ npm install
 npm run migrate           # buat tabel + samakan katalog menu/resep (stok yang ada tidak diubah)
 npm run dev               # http://localhost:5000
 ```
-`npm test` menjalankan 32 tes dengan PostgreSQL sementara dan fallback AI (tidak perlu database, FastAPI, atau API key).
+`npm test` menjalankan 35 tes dengan PostgreSQL sementara dan fallback AI (tidak perlu database, FastAPI, atau API key).
 
 **Pengguna Mac:** port 5000 dipakai AirPlay Receiver. Isi `PORT=5001` di `.env` (dan
 `VITE_API_BASE_URL=http://localhost:5001/api/v1` di front-end), atau matikan AirPlay Receiver di System Settings.
@@ -39,6 +39,8 @@ Server juga menjalankan migrasi saat `npm start`, jadi deploy ke Render cukup: b
 - Laporan penjualan pemilik: `GET /reports/sales` (harian per jam, bulanan per tanggal, menu terlaris, kategori,
   bahan terpakai vs restock). Harga disimpan di `order_items.unit_price` saat pesanan dibuat; pesanan lama diisi
   harga menu saat migrasi.
+- Daftar belanja otomatis: `GET /stocks/shopping-list` dari peringatan stok Early Warning (bahan Habis/Kritis/Menipis,
+  saran beli = isi kembali sampai stok awal). Logika murni di `src/domain/shopping.js` (salinannya di front-end).
 
 ## Belum ada
 - Ringkasan stok harian AI generatif belum dipanggil otomatis dari data harian (endpoint `/ai/daily-summary` sudah ada).

@@ -198,6 +198,7 @@ Status: `new → processing → completed`; `new/processing → cancelled`. Bata
 | GET | `/stocks` | Stok bahan (pcs) |
 | PATCH | `/stocks/:id/adjust` | `{ "delta": -5 }` koreksi manual, bilangan bulat bukan nol (ikut tercatat di riwayat) |
 | POST | `/stocks/:id/restock` | `{ "qty": 200, "note": "Belanja pagi" }` barang masuk. `qty` bulat 1–100000, `note` opsional ≤ 200 karakter. 201: `{ stock, movement }` |
+| GET | `/stocks/shopping-list` | Daftar belanja otomatis dari peringatan stok (lihat di bawah) |
 | GET | `/stocks/movements` | Riwayat restock/koreksi, terbaru dulu. Query opsional: `ingredientId`, `type` (`restock`\|`adjust`), `from`, `to` (YYYY-MM-DD, WIB), `limit` (1–500, bawaan 100) |
 | GET | `/stocks/alerts` | Peringatan stok (lihat di bawah) |
 | GET | `/state` | Gabungan stok, pesanan, peringatan |
@@ -209,6 +210,10 @@ Setiap item `/stocks/alerts`: `{ id, name, stock, ordersLeft, status, source, me
 
 Setiap item riwayat: `{ id, ingredientId, name, type, qty, stockBefore, stockAfter, note, createdAt }`.
 `qty` adalah perubahan nyata (+ masuk, − keluar). Pemakaian dari pesanan tidak masuk riwayat ini (lihat laporan).
+
+Daftar belanja `GET /stocks/shopping-list`: `{ generatedAt, items: [{ id, name, status, stock, ordersLeft, target, buyQty, source }] }`.
+Hanya bahan berstatus `OUT_OF_STOCK`/`CRITICAL`/`WARNING` dari `/stocks/alerts` (model AE, fallback, atau aturan),
+urut dari paling mendesak. `buyQty = target − stock`, dengan `target` = stok awal bahan (`initialStock`).
 
 ### Laporan penjualan (pemilik)
 `GET /reports/sales?period=daily&date=2026-12-16` atau `?period=monthly&month=2026-12`.
