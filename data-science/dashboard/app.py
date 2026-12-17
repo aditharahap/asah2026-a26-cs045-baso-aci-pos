@@ -10,6 +10,9 @@ from sklearn.linear_model import LogisticRegression, LinearRegression
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.metrics import accuracy_score, f1_score, mean_absolute_error, r2_score
 
+from data_validation import validate_dashboard_inputs
+
+
 def klasifikasi_sentimen_batch(ai_engine_url, ulasan):
     predictions = []
     for offset in range(0, len(ulasan), 100):
@@ -334,9 +337,18 @@ else:
         st.stop()
     df_trx_raw = pd.read_csv(f_trx)
     df_stok = pd.read_csv(f_stok)
+    df_riset = pd.read_csv(f_riset) if f_riset else pd.DataFrame(columns=['platform', 'hari', 'tanggal', 'jam', 'tipe_hari', 'presisi_waktu', 'rating', 'menu_dipesan', 'tema', 'sentimen', 'catatan'])
+
+validation_errors = validate_dashboard_inputs(df_trx_raw, df_stok, df_riset)
+if validation_errors:
+    st.error("Dashboard tidak dapat memproses file karena format atau nilainya tidak sesuai:")
+    for validation_error in validation_errors:
+        st.write(f"- {validation_error}")
+    st.stop()
+
+if sumber_data == "Upload File CSV Manual":
     df_menu = df_trx_raw[['menu_id', 'menu', 'kategori']].drop_duplicates()
     df_bahan = df_stok[['bahan_id', 'bahan', 'satuan']].drop_duplicates()
-    df_riset = pd.read_csv(f_riset) if f_riset else pd.DataFrame(columns=['platform', 'hari', 'tanggal', 'jam', 'tipe_hari', 'presisi_waktu', 'rating', 'menu_dipesan', 'tema', 'sentimen', 'catatan'])
 
 # Pembersihan duplikat otomatis
 jumlah_duplikat = df_trx_raw.duplicated().sum()
@@ -390,6 +402,18 @@ if len(trx_filter) == 0:
     """, unsafe_allow_html=True)
     st.stop()
 
+# Data bawaan transaksi dan stok adalah simulasi; unggahan perlu diverifikasi sumber dan izinnya oleh pengguna.
+if sumber_data == "Folder Repositori (../data)":
+    st.warning(
+        "Data transaksi dan stok bawaan repository adalah **simulasi**, bukan catatan operasional UMKM. "
+        "Gunakan hasilnya sebagai prototipe; data ulasan adalah sumber terpisah dan tidak membuktikan sebab-akibat stockout."
+    )
+else:
+    st.info(
+        "Data unggahan diproses sesuai isinya. Dashboard tidak dapat memverifikasi sumber atau izin penggunaannya; "
+        "pastikan provenance dan izin sudah sesuai sebelum menampilkan atau membagikan data."
+    )
+
 # ================= HEADER & KPI =================
 _BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 def tgl_id(d):
@@ -417,7 +441,7 @@ def rupiah_singkat(x):
 def angka(x):
     return f"{x:,.0f}".replace(",", ".")
 
-n_hari_stok = df_stok['tanggal'].nunique()
+n_hari_stok = stok_periode['tgl_date'].nunique()
 n_hari = (akhir_tgl - awal_tgl).days + 1
 
 # Tren: 7 hari terakhir dibanding 7 hari sebelumnya di dalam rentang terpilih (memberi warna hijau/merah pada grafik mini)
@@ -622,13 +646,19 @@ with tab1:
     hari_teramai = trx_filter.groupby('hari')['order_id'].nunique().idxmax()
     jam_teramai = trx_filter.groupby('jam')['order_id'].nunique().idxmax()
 
-    rekap_stok_all = df_stok.groupby('bahan', as_index=False).agg(hari_habis=('stok_habis', 'sum'), kurang=('kekurangan_pcs', 'sum')).sort_values('hari_habis', ascending=False)
-    bahan_kritis = rekap_stok_all.iloc[0]['bahan']
-    hari_kritis = int(rekap_stok_all.iloc[0]['hari_habis'])
-
-    rawan_all = rekap_stok_all[rekap_stok_all['hari_habis'] / max(n_hari_stok, 1) * 100 >= 5]['bahan'].tolist()
-    top_bahan = rawan_all if rawan_all else rekap_stok_all[rekap_stok_all['hari_habis'] > 0].head(3)['bahan'].tolist()
-    daftar_bahan = ", ".join(f"<code>{b}</code>" for b in top_bahan)
+    rekap_stok_all = stok_periode.groupby('bahan', as_index=False).agg(
+        hari_habis=('stok_habis', 'sum'), kurang=('kekurangan_pcs', 'sum')
+    ).sort_values('hari_habis', ascending=False)
+    if rekap_stok_all.empty:
+        temuan_stok = "<b>Titik Rawan Stok:</b> Tidak ada catatan stok pada periode terpilih."
+        daftar_bahan = "tidak ada catatan stok pada periode terpilih"
+    else:
+        bahan_kritis = rekap_stok_all.iloc[0]['bahan']
+        hari_kritis = int(rekap_stok_all.iloc[0]['hari_habis'])
+        temuan_stok = f"<b>Titik Rawan Stok:</b> <code>{bahan_kritis}</code> habis {hari_kritis} hari (tertinggi)."
+        rawan_all = rekap_stok_all[rekap_stok_all['hari_habis'] / max(n_hari_stok, 1) * 100 >= 5]['bahan'].tolist()
+        top_bahan = rawan_all if rawan_all else rekap_stok_all[rekap_stok_all['hari_habis'] > 0].head(3)['bahan'].tolist()
+        daftar_bahan = ", ".join(f"<code>{b}</code>" for b in top_bahan) or "belum ada kejadian stok habis"
 
     orders = trx_filter.drop_duplicates('order_id')
     rata_hari = (orders.groupby('hari')['order_id'].nunique() / orders.groupby('hari')['tgl_date'].nunique()).sort_values(ascending=False)
@@ -650,12 +680,12 @@ with tab1:
     temuan = (
         f"<div class='tm' style='background:#EAF7F5;color:#0B5F54'><b>Menu Andalan:</b> {menu_terlaris} paling diminati, {angka(qty_terlaris)} porsi terjual.</div>"
         f"<div class='tm' style='background:#EEF0FF;color:#3730A3'><b>Waktu Puncak:</b> Hari {hari_teramai} dan pukul {jam_teramai}.00 WIB paling ramai.</div>"
-        f"<div class='tm' style='background:#FDECEC;color:#9B2C2F'><b>Titik Rawan Stok:</b> <code>{bahan_kritis}</code> habis {hari_kritis} hari (tertinggi).</div>")
+        f"<div class='tm' style='background:#FDECEC;color:#9B2C2F'>{temuan_stok}</div>")
     rekom = (
         f"<div class='rec'><span class='no'>1</span><div><b>Siapkan kapasitas di hari dan jam ramai.</b> {hari_ramai}, pukul {rentang_jam} WIB. Siapkan staf dan bahan sebelum jam tersebut.</div></div>"
-        f"<div class='rec'><span class='no'>2</span><div><b>Prioritaskan restock bahan rawan.</b> {daftar_bahan} paling sering habis. Naikkan stok awal sebelum hari ramai.</div></div>"
+        f"<div class='rec'><span class='no'>2</span><div><b>Tinjau kebutuhan restock.</b> Periksa {daftar_bahan} dan validasi stok fisik sebelum mengubah jumlah restock.</div></div>"
         f"<div class='rec'><span class='no'>3</span><div><b>Pertahankan menu andalan.</b> {menu_utama} menyumbang sekitar {porsi_omzet:.0f}% omzet. Jaga ketersediaannya.</div></div>"
-        f"<div class='rec'><span class='no'>4</span><div><b>Paket bundling.</b> Tawarkan {menu_utama} bersama {minuman_top} untuk menaikkan nilai rata-rata pesanan.</div></div>"
+        f"<div class='rec'><span class='no'>4</span><div><b>Uji paket bundling.</b> Coba {menu_utama} bersama {minuman_top}, lalu ukur AOV. Data agregat belum membuktikan keduanya dibeli bersama.</div></div>"
         f"<div class='rec'><span class='no'>5</span><div><b>Peringatan dini.</b> Gunakan tab Simulasi setiap pagi sebelum buka untuk mengecek stok awal.</div></div>")
 
     trx_wk = trx_filter.copy()
@@ -838,7 +868,7 @@ with tab3:
 
 # ---------------- TAB 4: SUARA PELANGGAN (3 APLIKASI) ----------------
 with tab4:
-    st.markdown(f'<div class="info-box"><b>Panduan Tab Pelanggan:</b> Menampilkan {angka(len(df_riset))} ulasan asli pelanggan dari GoFood, ShopeeFood, dan GrabFood. Keluhan seperti stok habis atau item tertinggal dipakai sebagai pembanding kualitatif terhadap pola stok pada data simulasi.</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="info-box"><b>Panduan Tab Pelanggan:</b> Menampilkan {angka(len(df_riset))} ulasan publik dari GoFood, ShopeeFood, dan GrabFood sebagai konteks keluhan. Ulasan ini tidak dengan sendirinya membuktikan stockout atau hubungan sebab-akibat dengan keluhan.</div>', unsafe_allow_html=True)
 
     if len(df_riset) == 0:
         st.markdown("""

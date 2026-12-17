@@ -70,6 +70,8 @@ Setelah server aktif, buka browser pada alamat `http://localhost:8501`. Jalankan
 
 Dasbor memiliki enam tab: **Ringkasan**, **Penjualan**, **Stok**, **Pelanggan**, **Simulasi**, dan **Data**. Transaksi dan stok pada dasbor adalah data simulasi; kartu **Sumber dan Cara Pembuatan Data** di tab Data menjelaskan asal tiap berkas.
 
+Dashboard memeriksa kolom wajib, format tanggal, nilai numerik, kuantitas, label stockout, dan label sentimen sebelum analisis. File bawaan transaksi dan stok diberi penanda simulasi; dashboard tidak dapat memverifikasi sumber atau izin data yang diunggah, sehingga provenance dan izin harus dipastikan oleh pengunggah.
+
 ---
 
 ## 4. Ringkasan Hasil Analisis & Pemodelan Machine Learning

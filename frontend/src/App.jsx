@@ -4,11 +4,12 @@ import CashierPage from './pages/CashierPage.jsx';
 import KitchenPage from './pages/KitchenPage.jsx';
 import RestockPage from './pages/RestockPage.jsx';
 import OwnerAnalyticsPage from './pages/OwnerAnalyticsPage.jsx';
+import PanduanPage from './pages/PanduanPage.jsx';
 import { onCartChange, pendingCount } from './data/cartStore.js';
 
-const PAGES = { '#/dapur': 'dapur', '#/stok': 'stok', '#/laporan': 'laporan' };
+const PAGES = { '#/dapur': 'dapur', '#/stok': 'stok', '#/laporan': 'laporan', '#/panduan': 'panduan' };
 const currentPage = () => PAGES[window.location.hash] ?? 'kasir';
-const TITLES = { dapur: 'Dapur', stok: 'Stok', laporan: 'Laporan' };
+const TITLES = { dapur: 'Dapur', stok: 'Stok', laporan: 'Laporan', panduan: 'Cara Pakai' };
 
 export default function App() {
   const [page, setPage] = useState(currentPage);
@@ -24,7 +25,7 @@ export default function App() {
       + `Tetap pindah ke halaman ${TITLES[target]}? Pesanan tidak hilang dan akan muncul lagi saat kembali ke Kasir.`);
     if (!ok) e.preventDefault();
   }
-  const pages = { dapur: KitchenPage, stok: RestockPage, laporan: OwnerAnalyticsPage };
+  const pages = { dapur: KitchenPage, stok: RestockPage, laporan: OwnerAnalyticsPage, panduan: PanduanPage };
   const Page = pages[page] ?? CashierPage;
 
   useEffect(() => {
@@ -46,13 +47,15 @@ export default function App() {
           <a href="#/stok" className={page === 'stok' ? 'active' : ''} onClick={(e) => leaveCashier(e, 'stok')}>Stok</a>
           <a href="#/laporan" className={page === 'laporan' ? 'active' : ''}
             onClick={(e) => leaveCashier(e, 'laporan')}>Laporan</a>
+          <a href="#/panduan" className={page === 'panduan' ? 'active' : ''}
+            onClick={(e) => leaveCashier(e, 'panduan')}>Cara Pakai</a>
         </nav>
         {USE_API
           ? <span className={`demo ${connected ? '' : 'offline'}`} role="status">
             {connected ? 'Terhubung ke server' : 'Terputus, mencoba menyambung ulang…'}</span>
           : <span className="demo">Mode demo · data tiruan di browser ini</span>}
       </header>
-      {!state ? <p className="loading" role="status">Menghubungkan ke server…</p> : <Page state={state} />}
+      {!state && page !== 'panduan' ? <p className="loading" role="status">Menghubungkan ke server…</p> : <Page state={state} />}
     </>
   );
 }

@@ -2,7 +2,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { getState, subscribe, mockApi } from '../data/mockStore.js';
 import * as live from './liveApi.js';
-import { liveApi } from './liveApi.js';
+import { getConnectionError, liveApi, retryLive } from './liveApi.js';
 import { API_URL } from './axiosClient.js';
 
 export const USE_API = Boolean(API_URL);
@@ -16,3 +16,8 @@ export function useLiveState() {
 
 export const useConnected = () => useSyncExternalStore(
   USE_API ? live.subscribe : subscribe, USE_API ? live.getConnected : () => true);
+
+export const useConnectionError = () => useSyncExternalStore(
+  USE_API ? live.subscribe : subscribe, USE_API ? getConnectionError : () => null);
+
+export { retryLive };
