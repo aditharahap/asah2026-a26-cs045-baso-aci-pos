@@ -178,3 +178,46 @@ h3 small { font-weight: 500; color: #67806d; }
 }
 .demo.offline { background: #f9d9d5; }
 .loading { padding: 32px 16px; text-align: center; }
+
+/* Halaman Stok (restock + riwayat) dan Laporan penjualan pemilik. */
+.topbar nav { flex-wrap: wrap; }
+.owner { display: flex; flex-direction: column; gap: 16px; max-width: 1180px; margin: 0 auto; padding: 18px 20px 90px; }
+.owner h1 { margin: 0; font-size: 24px; }
+.owner h2 { margin: 0 0 8px; font-size: 18px; }
+.owner-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.card { padding: 16px; background: #fff; border: 1px solid #d3d6cf; border-radius: 12px; min-width: 0; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters select, .filters input, .restock-form select, .restock-form input {
+  min-height: 44px; padding: 0 10px; border: 1px solid #c5c8c1; border-radius: 9px; background: #fff; font: inherit; }
+.notice { margin: 0; padding: 10px 14px; border-radius: 9px; background: #f3e8c7; color: #634e1d; font-size: 14px; }
+.restock-form { display: flex; flex-direction: column; gap: 10px; }
+.restock-form label { display: flex; flex-direction: column; gap: 5px; font-weight: 700; font-size: 14px; }
+.restock-form label small { font-weight: 500; color: #666b63; }
+.restock-form .muted { margin: 0; }
+.primary { min-height: 48px; background: #222520; border-color: #222520; color: #fff; font-weight: 800; }
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { text-align: left; color: #666b63; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+.table th, .table td { padding: 8px 6px; border-bottom: 1px solid #e3e4e0; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table .plus { color: #2d5d43; font-weight: 700; } .table .minus { color: #a63434; font-weight: 700; }
+.badge.restock { background: #d7eadf; } .badge.adjust { background: #e9eae7; }
+.segmented { display: flex; border: 1px solid #bfc2bc; border-radius: 9px; overflow: hidden; }
+.segmented button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 0; font-weight: 700; }
+.segmented button.active { background: #222520; color: #fff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.tile { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; background: #fff; border: 1px solid #d3d6cf; border-radius: 12px; }
+.tile span { color: #666b63; font-size: 13px; font-weight: 700; }
+.tile strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.tile small { color: #666b63; font-size: 12px; }
+.bars { display: flex; align-items: stretch; justify-content: safe center; gap: 2px; height: 200px; padding-top: 8px; overflow-x: auto; }
+.bar { flex: 1 0 18px; max-width: 64px; display: flex; flex-direction: column; gap: 4px; }
+.bar-track { flex: 1; display: flex; align-items: flex-end; border-bottom: 1px solid #c9ccc6; }
+.bar-fill { width: 100%; background: #3d6b52; border-radius: 4px 4px 0 0; }
+.bar:hover .bar-fill { background: #2a4d3a; }
+.bar span { text-align: center; font-size: 11px; color: #666b63; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .owner { padding: 12px 12px 90px; }
+  .topbar a { padding: 10px 12px; }
+}

@@ -196,7 +196,9 @@ Status: `new → processing → completed`; `new/processing → cancelled`. Bata
 |---|---|---|
 | GET | `/menus` | Menu + resep per porsi (`recipe: { "B01": 3 }`) |
 | GET | `/stocks` | Stok bahan (pcs) |
-| PATCH | `/stocks/:id/adjust` | `{ "delta": -5 }` koreksi manual, bilangan bulat bukan nol |
+| PATCH | `/stocks/:id/adjust` | `{ "delta": -5 }` koreksi manual, bilangan bulat bukan nol (ikut tercatat di riwayat) |
+| POST | `/stocks/:id/restock` | `{ "qty": 200, "note": "Belanja pagi" }` barang masuk. `qty` bulat 1–100000, `note` opsional ≤ 200 karakter. 201: `{ stock, movement }` |
+| GET | `/stocks/movements` | Riwayat restock/koreksi, terbaru dulu. Query opsional: `ingredientId`, `type` (`restock`\|`adjust`), `from`, `to` (YYYY-MM-DD, WIB), `limit` (1–500, bawaan 100) |
 | GET | `/stocks/alerts` | Peringatan stok (lihat di bawah) |
 | GET | `/state` | Gabungan stok, pesanan, peringatan |
 | POST | `/demo/reset` | Hanya demo (`ALLOW_DEMO_RESET=true`) |
@@ -205,8 +207,25 @@ Setiap item `/stocks/alerts`: `{ id, name, stock, ordersLeft, status, source, me
 `source`: `ai-model` (model FastAPI), `ai-fallback` (cadangan AE saat FastAPI gagal), atau `rule`
 (bahan yang tidak dikenal model: Baso Rangu, Baso Urat, Pangsit).
 
+Setiap item riwayat: `{ id, ingredientId, name, type, qty, stockBefore, stockAfter, note, createdAt }`.
+`qty` adalah perubahan nyata (+ masuk, − keluar). Pemakaian dari pesanan tidak masuk riwayat ini (lihat laporan).
+
+### Laporan penjualan (pemilik)
+`GET /reports/sales?period=daily&date=2026-12-16` atau `?period=monthly&month=2026-12`.
+Tanpa `date`/`month` = hari/bulan ini (WIB). `date` hanya untuk `daily`, `month` hanya untuk `monthly`.
+Pesanan `cancelled` tidak dihitung. Omzet memakai `order_items.unit_price` (harga saat pesanan dibuat).
+```json
+{ "period": "daily", "start": "2026-12-16", "end": "2026-12-16",
+  "summary": { "orders": 3, "completedOrders": 1, "cancelledOrders": 1, "itemsSold": 7, "revenue": 122000, "averageOrderValue": 40667 },
+  "breakdown": [ { "key": 0, "orders": 0, "revenue": 0 } ],
+  "topMenus": [ { "menuId": "M002", "name": "Baso Rangu Komplit", "qty": 3, "revenue": 51000 } ],
+  "categories": [ { "category": "Menu Utama", "qty": 7, "revenue": 122000 } ],
+  "ingredients": [ { "id": "B07", "name": "Baso Rangu", "used": 15, "restocked": 120 } ] }
+```
+`breakdown`: harian = 24 baris per jam (`key` 0–23), bulanan = satu baris per tanggal (`key` YYYY-MM-DD).
+
 ### Integrasi Early Warning (dikerjakan back-end, bukan front-end)
-Setelah transaksi pesanan di-commit (juga setelah batal dan koreksi stok), back-end menghitung fitur untuk
+Setelah transaksi pesanan di-commit (juga setelah batal, koreksi stok, dan restock), back-end menghitung fitur untuk
 setiap bahan utama yang terpakai, memanggil `POST /api/v1/predict-stock` (timeout 3 detik, fallback AE),
 lalu memanggil Groq jika `trigger_genai_recommendation` bernilai `true` dan status berubah.
 Saran AI generatif disimpan di tabel `ai_recommendations`. Kode: `backend/src/services/aiFeatures.js` dan

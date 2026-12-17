@@ -10,7 +10,8 @@ Butuh Node.js 22.12 atau lebih baru.
 - Data disimpan di browser (localStorage). Sinkron hanya antartab di browser yang sama.
 - Belum tersambung ke back-end, model AI, atau AI generatif. `axiosClient` belum dipakai.
 - Data dari file DUMMY tim DS (`src/data/catalog.js`), termasuk harga dan stok awal.
-- `OwnerAnalyticsPage` belum dibuat. Login belum ada.
+- Halaman Stok (`#/stok`, restock + riwayat) dan Laporan (`#/laporan`, `OwnerAnalyticsPage`) butuh back-end;
+  di mode demo hanya tampil pemberitahuan. Login belum ada.
 
 ## Pilihan per menu (`src/data/options.js`, daftar menu = USULAN)
 - Makanan dan camilan: Pedas / Sedang / Tidak Pedas (wajib), Makan di Tempat / Bungkus.

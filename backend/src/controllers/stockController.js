@@ -15,6 +15,16 @@ export const adjust = wrap(async (req, res) => {
   refreshEarlyWarning([req.params.id]);
   res.json({ success: true, data });
 });
+// Barang masuk: stok bertambah, tercatat di riwayat, lalu Early Warning dihitung ulang.
+export const restock = wrap(async (req, res) => {
+  const data = await stocks.restockIngredient(req.params.id, req.body.qty, req.body.note);
+  await publish();
+  refreshEarlyWarning([req.params.id]);
+  res.status(201).json({ success: true, data });
+});
+export const movements = wrap(async (req, res) => res.json({
+  success: true, data: await stocks.listMovements(req.validQuery),
+}));
 export const menus = wrap(async (req, res) => res.json({
   success: true, data: [...(await loadMenus(getPool())).values()],
 }));

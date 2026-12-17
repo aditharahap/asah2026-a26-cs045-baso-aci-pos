@@ -94,8 +94,8 @@ export function createOrder({ requestId, items: rawItems }) {
        SELECT $1, day.d, COALESCE((SELECT MAX(number) FROM orders WHERE business_date = day.d), 0) + 1, 'new', $2
        FROM day RETURNING *`, [requestId, JSON.stringify(needs)]);
     for (const item of items) {
-      await db.query('INSERT INTO order_items (order_id, menu_id, qty, options) VALUES ($1, $2, $3, $4)',
-        [requestId, item.menuId, item.qty, JSON.stringify(item.options)]);
+      await db.query('INSERT INTO order_items (order_id, menu_id, qty, options, unit_price) VALUES ($1, $2, $3, $4, $5)',
+        [requestId, item.menuId, item.qty, JSON.stringify(item.options), item.menu.price]);
     }
     return { order: toOrder(rows[0], items.map(({ menu, menuId, qty, options }) => ({ menuId, name: menu.name, price: menu.price, qty, options }))), duplicate: false };
   });
