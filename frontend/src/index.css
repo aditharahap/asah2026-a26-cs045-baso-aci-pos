@@ -239,3 +239,11 @@ button.small { min-height: 36px; padding: 0 10px; font-size: 13px; font-weight: 
 .guide-nav a { padding: 9px 16px; border-radius: 20px; background: #fff; border: 1px solid #c9ccc6; color: inherit; text-decoration: none; font-weight: 700; }
 .signs { margin: 0; } .signs div { padding: 8px 0; border-bottom: 1px solid #e3e4e0; }
 .signs dt { font-weight: 700; } .signs dd { margin: 2px 0 0; color: #50564e; font-size: 14px; }
+
+/* Halaman Dasbor (Streamlit tim DS disematkan) */
+.dashboard { max-width: 1400px; }
+.dashboard .card-head p { margin: 4px 0 0; }
+.dashboard-frame { height: calc(100vh - 200px); min-height: 560px; background: #fff; border: 1px solid #d3d6cf;
+  border-radius: 12px; overflow: hidden; }
+.dashboard-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (max-width: 760px) { .dashboard-frame { height: 75vh; min-height: 480px; } }

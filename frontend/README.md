@@ -13,6 +13,8 @@ Butuh Node.js 22.12 atau lebih baru.
 - Halaman Stok (`#/stok`, restock + riwayat) dan Laporan (`#/laporan`, `OwnerAnalyticsPage`) butuh back-end;
   di mode demo hanya tampil pemberitahuan. Daftar Belanja Otomatis di halaman Stok tetap tampil di mode demo
   (hitungan sederhana). Login belum ada.
+- Menu Dasbor (`#/dasbor`) menyematkan dasbor Streamlit tim DS (`?embed=true`), dengan tombol "Buka di tab baru"
+  sebagai cadangan. Alamatnya diatur lewat `VITE_DASHBOARD_URL` (bawaan: https://baso-aci-dashboard.streamlit.app).
 - Panduan pengguna ada di menu Panduan (`#/panduan`) dan di `PANDUAN_PENGGUNA.md` (root repo).
 
 ## Pilihan per menu (`src/data/options.js`, daftar menu = USULAN)

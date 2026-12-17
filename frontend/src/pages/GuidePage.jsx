@@ -47,7 +47,7 @@ const SECTIONS = [
       'Arahkan kursor (atau ketuk lama) ke batang grafik untuk melihat angka per jam/tanggal.',
       'Tabel Bahan utama membandingkan bahan yang terpakai dengan restock yang masuk pada periode yang sama.',
     ],
-    notes: [],
+    notes: ['Menu Dasbor menampilkan analisis dari tim Data Science. Jika dasbor tidak tampil, ketuk "Buka di tab baru".'],
   },
 ];
 
