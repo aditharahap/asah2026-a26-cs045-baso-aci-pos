@@ -27,15 +27,22 @@ export async function startTestApp() {
   const { server, io } = createHttpServer(app);
   await new Promise((resolve) => server.listen(0, resolve));
   const base = `http://localhost:${server.address().port}`;
-  const call = async (method, path, body) => {
-    const res = await fetch(`${base}/api/v1${path}`, {
-      method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  // callAs(token, ...) memanggil API dengan token tertentu (null = tanpa login).
+  const callAs = async (token, method, path, body) => {
+    const headers = { 'content-type': 'application/json' };
+    if (token) headers.authorization = `Bearer ${token}`;
+    const res = await fetch(`${base}/api/v1${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
     return { status: res.status, body: await res.json() };
   };
+  const login = async (username, password = `${username}123`) =>
+    (await callAs(null, 'POST', '/auth/login', { username, password })).body.data?.token;
+  // Tes lama memakai call(...) sebagai pemilik (akses penuh), sama seperti sebelum ada login.
+  const token = await login('pemilik');
+  const call = (method, path, body) => callAs(token, method, path, body);
   const stop = async () => {
     await earlyWarningIdle(); io.close(); await closePool(); await db.stop(); rmSync(dir, { recursive: true, force: true });
   };
-  return { base, call, stop, idle: earlyWarningIdle };
+  return { base, call, callAs, login, token, stop, idle: earlyWarningIdle };
 }
 
 let counter = 0;

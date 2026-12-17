@@ -4,6 +4,14 @@ Untuk pemilik, kasir, dan dapur Kedai Baso Aci Classic Cileungsi. Panduan yang s
 
 Buka **Kasir** dan **Dapur** di perangkat berbeda (misalnya HP kasir dan tablet dapur). Keduanya tersinkron otomatis.
 
+## Masuk (login)
+Setiap perangkat masuk dengan akun sesuai tugasnya:
+- Akun **kasir** hanya membuka halaman Kasir (dan Panduan).
+- Akun **dapur** hanya membuka halaman Dapur (dan Panduan).
+- Akun **pemilik** membuka semua halaman: Kasir, Dapur, Stok, Laporan (omzet), dan Dasbor.
+
+Tombol **Keluar** ada di kanan atas. Ganti password akun awal sebelum kedai memakai aplikasi (minta tim pengembang).
+
 ## Alur harian
 1. **Buka kedai.** Buka menu **Stok**. Lihat *Daftar Belanja Otomatis*, belanja bahan yang disarankan, lalu catat restock saat barang datang.
 2. **Melayani.** Kasir memasukkan pesanan di menu **Kasir**. Pesanan langsung muncul di layar **Dapur**, dan stok bahan berkurang otomatis sesuai resep.

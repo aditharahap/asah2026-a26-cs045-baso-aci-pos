@@ -6,7 +6,7 @@ import { orderApi } from '../api/orderApi.js';
 import ActionStatusToast, { useAction } from '../components/ActionStatusToast.jsx';
 import { STATUS, duration } from '../format.js';
 
-export default function KitchenPage({ state }) {
+export default function KitchenPage({ state, user }) {
   const [now, setNow] = useState(Date.now);
   const [busy, setBusy] = useState(false);
   const { action, close, run } = useAction();
@@ -82,11 +82,12 @@ export default function KitchenPage({ state }) {
             onChange={(delta) => act(`Menyimpan stok ${i.name}…`, `Stok ${i.name} diperbarui.`,
               () => orderApi.adjustStock(i.id, delta))} />
         ))}
-        <button className="reset" disabled={busy} onClick={() => {
+        {/* Reset data demo hanya untuk pemilik (server juga menolak peran lain). */}
+        {user?.role === 'pemilik' && <button className="reset" disabled={busy} onClick={() => {
           if (window.confirm('Hapus semua pesanan demo dan kembalikan stok awal?')) {
             act('Mereset data demo…', 'Data demo direset.', orderApi.reset);
           }
-        }}>Reset data demo</button>
+        }}>Reset data demo</button>}
       </aside>
       <ActionStatusToast action={action} onClose={close} />
     </div>
