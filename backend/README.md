@@ -17,11 +17,11 @@ npm install
 npm run migrate           # buat tabel + samakan katalog menu/resep (stok yang ada tidak diubah)
 npm run dev               # http://localhost:5000
 ```
-`npm test` menjalankan 35 tes dengan PostgreSQL sementara dan fallback AI (tidak perlu database, FastAPI, atau API key).
+`npm test` menjalankan 42 tes dengan PostgreSQL sementara dan fallback AI (tidak perlu database, FastAPI, atau API key).
 
 **Pengguna Mac:** port 5000 dipakai AirPlay Receiver. Isi `PORT=5001` di `.env` (dan
 `VITE_API_BASE_URL=http://localhost:5001/api/v1` di front-end), atau matikan AirPlay Receiver di System Settings.
-Server juga menjalankan migrasi saat `npm start`, jadi deploy ke Render cukup: build `npm install`, start `npm start`.
+Server juga menjalankan migrasi saat `npm start`. Deploy (Neon + Render + Vercel): ikuti [DEPLOY.md](../DEPLOY.md); konfigurasi Render ada di `render.yaml`.
 
 ## Yang sudah ada
 - Pesanan dari kasir disimpan dan disiarkan ke semua layar lewat Socket.IO (event `state:update`).
@@ -42,9 +42,33 @@ Server juga menjalankan migrasi saat `npm start`, jadi deploy ke Render cukup: b
 - Daftar belanja otomatis: `GET /stocks/shopping-list` dari peringatan stok Early Warning (bahan Habis/Kritis/Menipis,
   saran beli = isi kembali sampai stok awal). Logika murni di `src/domain/shopping.js` (salinannya di front-end).
 
+- Login berbasis peran: `POST /auth/login` memberi token (berlaku 12 jam). Kasir hanya pesanan dan ambil pesanan,
+  dapur hanya status pesanan dan koreksi stok, pemilik semua (termasuk laporan omzet, restock, riwayat, daftar belanja).
+  Socket.IO juga menolak layar yang belum login. Rute `/ai/...` milik AE tidak memakai login. Detail di `API_CONTRACT.md` bagian 3.
+
+## Akun login
+Akun awal dibuat otomatis saat migrasi/start jika belum ada (password disimpan sebagai hash scrypt di tabel `users`):
+
+| Username | Peran | Password awal |
+|---|---|---|
+| `pemilik` | pemilik | `pemilik123` (atau isi `SEED_PASSWORD_PEMILIK` di `.env` sebelum start pertama) |
+| `kasir` | kasir | `kasir123` (atau `SEED_PASSWORD_KASIR`) |
+| `dapur` | dapur | `dapur123` (atau `SEED_PASSWORD_DAPUR`) |
+
+**Ganti password sebelum dipakai sungguhan** (minimal 8 karakter):
+```bash
+npm run set-password -- pemilik PasswordBaruPemilik    # database dari DATABASE_URL (.env), mis. Supabase/Neon
+npm run set-password:local -- kasir PasswordBaruKasir  # database lokal; biarkan npm run dev:local tetap menyala
+```
+Isi `AUTH_SECRET` di `.env` (dan di Render) dengan teks acak panjang, misalnya hasil
+`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Tanpa `AUTH_SECRET`,
+server memakai kunci pengembangan (di `NODE_ENV=production` server menolak start). Mengganti `AUTH_SECRET`
+membuat semua perangkat harus login ulang.
+
 ## Belum ada
 - Ringkasan stok harian AI generatif belum dipanggil otomatis dari data harian (endpoint `/ai/daily-summary` sudah ada).
-- Login/otorisasi. `POST /demo/reset` hanya aktif jika `ALLOW_DEMO_RESET=true`; matikan di produksi.
+- Batas percobaan login (rate limit) dan menu ganti password di aplikasi. `POST /demo/reset` hanya aktif jika
+  `ALLOW_DEMO_RESET=true` dan hanya untuk pemilik; matikan di produksi.
 
 ## Menambah resep menu lain
 Isi `src/domain/extraRecipes.js` (sama dengan file di front-end), lalu jalankan ulang `npm run migrate`

@@ -2,11 +2,13 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { withTransaction, closePool } from '../config/db.js';
 import { INGREDIENTS, MENUS } from '../domain/catalog.js';
+import { seedUsers } from '../services/authService.js';
 
 const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
 
 // Membuat tabel dan menyamakan katalog dengan src/domain/catalog.js.
 // Stok yang sudah ada TIDAK diubah; hanya bahan baru yang diberi stok awal.
+// Akun login awal (pemilik, kasir, dapur) dibuat jika belum ada; password yang sudah diganti tidak ditimpa.
 export async function migrate() {
   await withTransaction(async (db) => {
     await db.query(schema);
@@ -28,6 +30,7 @@ export async function migrate() {
         await db.query('INSERT INTO recipes (menu_id, ingredient_id, qty) VALUES ($1, $2, $3)', [m.id, ingredientId, qty]);
       }
     }
+    await seedUsers(db);
   });
 }
 

@@ -10,6 +10,10 @@ export function getPool() {
       ssl: env.databaseSsl ? { rejectUnauthorized: false } : undefined,
       max: 5,
     });
+    // Neon (free tier) mematikan database saat lama tidak dipakai, sehingga koneksi idle diputus dari server.
+    // Tanpa penangan ini, pg.Pool melempar error itu dan seluruh back-end ikut mati.
+    // Koneksi yang putus dibuang dari pool; permintaan berikutnya membuka koneksi baru.
+    pool.on('error', (error) => console.error('[DB] koneksi idle terputus:', error.message));
   }
   return pool;
 }

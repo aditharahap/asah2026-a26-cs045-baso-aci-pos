@@ -170,13 +170,24 @@ Error `400` (validasi Joi): `{ "success": false, "message": "Input tidak valid",
 Base URL: `/api/v1`. Respons sukses `{ "success": true, "data": ... }`.
 Respons error rute FS: `{ "success": false, "error": { "code": "...", "message": "...", "details": ... } }`.
 
-### Pesanan
+### Login dan peran
 | Method | Rute | Keterangan |
 |---|---|---|
-| GET | `/orders` | Pesanan hari ini (WIB), ditambah pesanan kemarin yang masih `new`/`processing` |
-| POST | `/orders` | Buat pesanan. 201 baru, 200 jika `requestId` sudah ada (`duplicate: true`) |
-| PATCH | `/orders/:id/status` | `{ "status": "processing" \| "completed" \| "cancelled" }` |
-| PATCH | `/orders/:id/picked-up` | Tandai sudah diambil (hanya jika `completed`) |
+| POST | `/auth/login` | `{ "username": "kasir", "password": "..." }` → `{ token, user: { id, username, name, role } }`. Salah = 401 `INVALID_LOGIN` |
+| GET | `/auth/me` | Data akun dari token |
+
+Semua rute di bagian 3 (kecuali `/auth/login`) wajib header `Authorization: Bearer <token>`.
+Token berlaku `AUTH_TOKEN_HOURS` jam (bawaan 12). Peran: `kasir`, `dapur`, `pemilik`.
+Kolom **Peran** di tabel bawah: *semua* = peran apa pun yang sudah login.
+Rute AI (`/api/v1/ai/...`, bagian 2) dan semua rute FastAPI (bagian 1) **tidak** memakai login.
+
+### Pesanan
+| Method | Rute | Peran | Keterangan |
+|---|---|---|---|
+| GET | `/orders` | semua | Pesanan hari ini (WIB), ditambah pesanan kemarin yang masih `new`/`processing` |
+| POST | `/orders` | kasir, pemilik | Buat pesanan. 201 baru, 200 jika `requestId` sudah ada (`duplicate: true`) |
+| PATCH | `/orders/:id/status` | dapur, pemilik | `{ "status": "processing" \| "completed" \| "cancelled" }` |
+| PATCH | `/orders/:id/picked-up` | kasir, pemilik | Tandai sudah diambil (hanya jika `completed`) |
 
 Body `POST /orders`:
 ```json
@@ -192,17 +203,17 @@ Setiap item di respons berisi `menuId`, `name`, `price`, `qty`, `options`.
 Status: `new → processing → completed`; `new/processing → cancelled`. Batal saat `new` mengembalikan stok.
 
 ### Stok dan menu
-| Method | Rute | Keterangan |
-|---|---|---|
-| GET | `/menus` | Menu + resep per porsi (`recipe: { "B01": 3 }`) |
-| GET | `/stocks` | Stok bahan (pcs) |
-| PATCH | `/stocks/:id/adjust` | `{ "delta": -5 }` koreksi manual, bilangan bulat bukan nol (ikut tercatat di riwayat) |
-| POST | `/stocks/:id/restock` | `{ "qty": 200, "note": "Belanja pagi" }` barang masuk. `qty` bulat 1–100000, `note` opsional ≤ 200 karakter. 201: `{ stock, movement }` |
-| GET | `/stocks/shopping-list` | Daftar belanja otomatis dari peringatan stok (lihat di bawah) |
-| GET | `/stocks/movements` | Riwayat restock/koreksi, terbaru dulu. Query opsional: `ingredientId`, `type` (`restock`\|`adjust`), `from`, `to` (YYYY-MM-DD, WIB), `limit` (1–500, bawaan 100) |
-| GET | `/stocks/alerts` | Peringatan stok (lihat di bawah) |
-| GET | `/state` | Gabungan stok, pesanan, peringatan |
-| POST | `/demo/reset` | Hanya demo (`ALLOW_DEMO_RESET=true`) |
+| Method | Rute | Peran | Keterangan |
+|---|---|---|---|
+| GET | `/menus` | semua | Menu + resep per porsi (`recipe: { "B01": 3 }`) |
+| GET | `/stocks` | semua | Stok bahan (pcs) |
+| PATCH | `/stocks/:id/adjust` | dapur, pemilik | `{ "delta": -5 }` koreksi manual, bilangan bulat bukan nol (ikut tercatat di riwayat) |
+| POST | `/stocks/:id/restock` | pemilik | `{ "qty": 200, "note": "Belanja pagi" }` barang masuk. `qty` bulat 1–100000, `note` opsional ≤ 200 karakter. 201: `{ stock, movement }` |
+| GET | `/stocks/shopping-list` | pemilik | Daftar belanja otomatis dari peringatan stok (lihat di bawah) |
+| GET | `/stocks/movements` | pemilik | Riwayat restock/koreksi, terbaru dulu. Query opsional: `ingredientId`, `type` (`restock`\|`adjust`), `from`, `to` (YYYY-MM-DD, WIB), `limit` (1–500, bawaan 100) |
+| GET | `/stocks/alerts` | semua | Peringatan stok (lihat di bawah) |
+| GET | `/state` | semua | Gabungan stok, pesanan, peringatan |
+| POST | `/demo/reset` | pemilik | Hanya demo (`ALLOW_DEMO_RESET=true`) |
 
 Setiap item `/stocks/alerts`: `{ id, name, stock, ordersLeft, status, source, message, recommendation, recommendationSource }`.
 `source`: `ai-model` (model FastAPI), `ai-fallback` (cadangan AE saat FastAPI gagal), atau `rule`
@@ -216,7 +227,7 @@ Hanya bahan berstatus `OUT_OF_STOCK`/`CRITICAL`/`WARNING` dari `/stocks/alerts` 
 urut dari paling mendesak. `buyQty = target − stock`, dengan `target` = stok awal bahan (`initialStock`).
 
 ### Laporan penjualan (pemilik)
-`GET /reports/sales?period=daily&date=2026-12-16` atau `?period=monthly&month=2026-12`.
+Hanya peran `pemilik` (kasir/dapur mendapat 403). `GET /reports/sales?period=daily&date=2026-12-16` atau `?period=monthly&month=2026-12`.
 Tanpa `date`/`month` = hari/bulan ini (WIB). `date` hanya untuk `daily`, `month` hanya untuk `monthly`.
 Pesanan `cancelled` tidak dihitung. Omzet memakai `order_items.unit_price` (harga saat pesanan dibuat).
 ```json
@@ -243,12 +254,17 @@ Saran AI generatif disimpan di tabel `ai_recommendations`. Kode: `backend/src/se
 | `jam` / `is_weekend` | Waktu kedai (WIB) |
 
 ### Real-time (Socket.IO)
-Event `state:update` dikirim ke semua klien saat tersambung dan setiap ada perubahan:
+Klien wajib mengirim token login saat menyambung: `io(URL, { auth: { token } })`. Tanpa token yang sah,
+sambungan ditolak dengan `connect_error` bermesej `UNAUTHORIZED`.
+Event `state:update` dikirim ke semua klien yang sudah login saat tersambung dan setiap ada perubahan:
 `{ stocks: [{id,name,initialStock,stock}], orders: [...], alerts: [...], serverTime }`.
 
 ### Kode error
 | HTTP | code | Arti |
 |---|---|---|
+| 401 | UNAUTHORIZED | Belum login, token palsu, atau token kedaluwarsa |
+| 401 | INVALID_LOGIN | Username atau password salah |
+| 403 | FORBIDDEN | Peran akun tidak boleh memakai rute ini |
 | 403 | RESET_DISABLED | Reset demo dimatikan |
 | 404 | ORDER_NOT_FOUND, INGREDIENT_NOT_FOUND | Tidak ditemukan |
 | 409 | STOCK_INSUFFICIENT | Stok kurang (`details`: ingredientId, needed, available) |

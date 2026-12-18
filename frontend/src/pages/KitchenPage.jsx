@@ -1,16 +1,78 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { INGREDIENTS } from '../data/catalog.js';
 import { LATE_MINUTES } from '../data/logic.js';
 import { lineKey, optionList } from '../data/options.js';
 import { orderApi } from '../api/orderApi.js';
 import ActionStatusToast, { useAction } from '../components/ActionStatusToast.jsx';
+import SoundToggle from '../components/SoundToggle.jsx';
+import { OrderToasts, useOrderWatch, useToasts } from '../components/OrderNotifications.jsx';
+import { isLocal, markLocal, summarize } from '../data/notify.js';
+import { playBell } from '../notify/sound.js';
 import { STATUS, duration } from '../format.js';
 
-export default function KitchenPage({ state }) {
+const FLASH_MS = 3600;
+
+export default function KitchenPage({ state, user }) {
   const [now, setNow] = useState(Date.now);
   const [busy, setBusy] = useState(false);
   const { action, close, run } = useAction();
   const queue = state.orders.filter((o) => o.status === 'new' || o.status === 'processing');
+  const { toasts, push, dismiss } = useToasts();
+  const [fresh, setFresh] = useState(() => new Set()); // tiket yang sedang berkedip
+  const [unseen, setUnseen] = useState(() => new Set()); // pesanan baru yang belum dilihat
+  const flashTimers = useRef(new Map());
+
+  function flash(id) {
+    clearTimeout(flashTimers.current.get(id));
+    setFresh((set) => { const next = new Set(set); next.delete(id); return next; });
+    // Dilepas lalu dipasang lagi di frame berikutnya supaya animasi kedip bisa diulang.
+    requestAnimationFrame(() => setFresh((set) => new Set(set).add(id)));
+    flashTimers.current.set(id, setTimeout(() => {
+      setFresh((set) => { const next = new Set(set); next.delete(id); return next; });
+    }, FLASH_MS));
+  }
+  function openTicket(id) {
+    setUnseen(new Set());
+    document.getElementById(`tiket-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    flash(id);
+  }
+
+  // Pesanan baru dari kasir: bel, pop-up, tiket berkedip, judul tab bertambah.
+  useOrderWatch(state.orders, ({ arrived }) => {
+    const incoming = arrived.filter((o) => !isLocal('created', o.id));
+    if (!incoming.length) return;
+    playBell();
+    incoming.forEach((o) => {
+      push({ id: o.id, title: `🔔 Pesanan #${o.number} masuk`, body: summarize(o.items), onOpen: () => openTicket(o.id) });
+      flash(o.id);
+    });
+    setUnseen((set) => { const next = new Set(set); incoming.forEach((o) => next.add(o.id)); return next; });
+  });
+
+  // Judul tab "(n) Dapur" selama ada pesanan baru yang belum dilihat.
+  const unseenCount = queue.filter((o) => unseen.has(o.id)).length;
+  useEffect(() => {
+    const original = document.title;
+    return () => { document.title = original; };
+  }, []);
+  useEffect(() => {
+    document.title = unseenCount ? `(${unseenCount}) Dapur` : 'Dapur · Baso Aci Classic';
+  }, [unseenCount]);
+  // Dianggap sudah dilihat begitu petugas menyentuh/mengetik di layar dapur.
+  useEffect(() => {
+    if (!unseenCount) return undefined;
+    const seen = () => setUnseen(new Set());
+    window.addEventListener('pointerdown', seen);
+    window.addEventListener('keydown', seen);
+    return () => {
+      window.removeEventListener('pointerdown', seen);
+      window.removeEventListener('keydown', seen);
+    };
+  }, [unseenCount]);
+  useEffect(() => {
+    const map = flashTimers.current;
+    return () => map.forEach(clearTimeout);
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -27,15 +89,18 @@ export default function KitchenPage({ state }) {
     <div className="kds">
       <section className="kds-main">
         <header>
-          <h1>Pesanan Masuk</h1>
-          <span>{queue.length} pesanan aktif · terlambat setelah {LATE_MINUTES} menit (contoh)</span>
+          <div>
+            <h1>Pesanan Masuk</h1>
+            <span>{queue.length} pesanan aktif · terlambat setelah {LATE_MINUTES} menit (contoh)</span>
+          </div>
+          <SoundToggle />
         </header>
         <div className="tickets">
           {queue.map((o) => {
             const late = now - o.createdAt >= LATE_MINUTES * 60000;
             const next = o.status === 'new' ? 'processing' : 'completed';
             return (
-              <article className={`ticket ${late ? 'late' : ''}`} key={o.id}>
+              <article className={`ticket ${late ? 'late' : ''} ${fresh.has(o.id) ? 'fresh' : ''}`} key={o.id} id={`tiket-${o.id}`}>
                 <div className="ticket-head">
                   <strong>#{o.number}</strong>
                   <div>
@@ -58,7 +123,7 @@ export default function KitchenPage({ state }) {
                 </ul>
                 <button className={`finish ${next}`} disabled={busy} onClick={() => act(
                   `Memperbarui #${o.number}…`, `#${o.number} ${STATUS[next].toLowerCase()}.`,
-                  () => orderApi.setStatus(o.id, next))}>
+                  () => { if (next === 'completed') markLocal('completed', o.id); return orderApi.setStatus(o.id, next); })}>
                   {o.status === 'new' ? 'MULAI MASAK' : '✓ SELESAI'}
                 </button>
                 <button className="cancel" disabled={busy} onClick={() => {
@@ -82,13 +147,15 @@ export default function KitchenPage({ state }) {
             onChange={(delta) => act(`Menyimpan stok ${i.name}…`, `Stok ${i.name} diperbarui.`,
               () => orderApi.adjustStock(i.id, delta))} />
         ))}
-        <button className="reset" disabled={busy} onClick={() => {
+        {/* Reset data demo hanya untuk pemilik (server juga menolak peran lain). */}
+        {user?.role === 'pemilik' && <button className="reset" disabled={busy} onClick={() => {
           if (window.confirm('Hapus semua pesanan demo dan kembalikan stok awal?')) {
             act('Mereset data demo…', 'Data demo direset.', orderApi.reset);
           }
-        }}>Reset data demo</button>
+        }}>Reset data demo</button>}
       </aside>
       <ActionStatusToast action={action} onClose={close} />
+      <OrderToasts toasts={toasts} dismiss={dismiss} />
     </div>
   );
 }

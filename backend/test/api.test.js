@@ -133,7 +133,7 @@ test('peringatan stok mengikuti sisa bahan', async () => {
 
 test('socket: layar menerima pembaruan saat pesanan masuk dan berubah status', async () => {
   await app.call('PATCH', '/stocks/B07/adjust', { delta: 100 });
-  const socket = connect(app.base);
+  const socket = connect(app.base, { auth: { token: app.token } });
   const updates = [];
   socket.on('state:update', (s) => updates.push(s));
   await new Promise((r) => socket.on('state:update', r)); // keadaan awal saat terhubung

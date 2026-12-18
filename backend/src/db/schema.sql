@@ -65,3 +65,13 @@ ALTER TABLE order_items ADD COLUMN IF NOT EXISTS unit_price INTEGER CHECK (unit_
 -- Pesanan lama (sebelum kolom ada) diisi harga menu yang tersimpan saat migrasi.
 UPDATE order_items oi SET unit_price = m.price FROM menus m
  WHERE oi.menu_id = m.id AND oi.unit_price IS NULL;
+-- Akun login berbasis peran (kasir, dapur, pemilik). Password disimpan sebagai hash scrypt, bukan teks asli.
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('kasir', 'dapur', 'pemilik')),
+  password_hash TEXT NOT NULL,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

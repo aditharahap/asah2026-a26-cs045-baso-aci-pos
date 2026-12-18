@@ -4,10 +4,12 @@ import { useEffect, useState } from 'react';
 export const DASHBOARD_URL = (import.meta.env.VITE_DASHBOARD_URL || 'https://baso-aci-dashboard.streamlit.app')
   .replace(/\/$/, '');
 
-// ?embed=true menyembunyikan menu/hiasan Streamlit agar pas di dalam halaman.
+// ?embed=true menyembunyikan menu/hiasan Streamlit agar pas di dalam halaman;
+// embed_options=light_theme memaksa tema terang agar senada dengan aplikasi.
 export function embedUrl(url) {
   const u = new URL(url);
   u.searchParams.set('embed', 'true');
+  u.searchParams.set('embed_options', 'light_theme');
   return u.toString();
 }
 
