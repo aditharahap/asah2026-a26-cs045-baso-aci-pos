@@ -70,6 +70,8 @@ Setelah server aktif, buka browser pada alamat `http://localhost:8501`. Jalankan
 
 Dasbor memiliki enam tab: **Ringkasan**, **Penjualan**, **Stok**, **Pelanggan**, **Simulasi**, dan **Data**. Transaksi dan stok pada dasbor adalah data simulasi; kartu **Sumber dan Cara Pembuatan Data** di tab Data menjelaskan asal tiap berkas.
 
+Dasbor juga dapat dibuka langsung tanpa instalasi melalui https://baso-aci-dashboard.streamlit.app. Aplikasi gratis dapat tidur bila lama tidak diakses, sehingga pemuatan pertama bisa memakan waktu beberapa saat. Tombol prediksi sentimen memakai AI Engine pada https://baso-aci-ai-engine.onrender.com yang dapat mengalami hal serupa.
+
 ---
 
 ## 4. Ringkasan Hasil Analisis & Pemodelan Machine Learning
@@ -158,6 +160,6 @@ Pembagian data dilakukan berbasis urutan waktu (*time-based split*: **75% tangga
      * `transaksi_bersih.csv` (data penjualan tervalidasi bebas duplikat).
      * `hasil_prediksi_stok.csv` (memuat kolom `prediksi_pemakaian_pcs`, `prediksi_risiko_habis`, dan `probabilitas_habis_pct` per bahan baku).
 2. **Integrasi Dasbor & API:**
-   * Dasbor Streamlit (`dashboard/app.py`) dapat disematkan (*embed* via `<iframe>`) ke halaman analitik admin web utama atau dijalankan sebagai layanan terpisah.
+   * Dasbor Streamlit (`dashboard/app.py`) sudah dipasang pada halaman **Dasbor** di web utama melalui `<iframe>` (`https://baso-aci-dashboard.streamlit.app/?embed=true&embed_options=light_theme`), lengkap dengan tombol untuk membukanya di tab baru. Dasbor juga dapat dijalankan sebagai layanan terpisah.
    * Untuk kebutuhan *context retrieval* (RAG) pada modul **Gen AI**, tim AI Engine dapat membaca langsung file `hasil_prediksi_stok.csv` dan `dataRiset.csv` untuk menghasilkan ringkasan peringatan stok dan rekomendasi operasional harian dalam bahasa natural.
-   * Tab **Pelanggan** dapat mengirim ulasan terfilter ke `POST /api/v1/predict-sentiment/batch` dan menampilkan prediksi model berdampingan dengan label riset. Jalankan AI Engine terlebih dahulu; alamatnya dapat diatur melalui `AI_ENGINE_URL` (default `http://localhost:8000`). URL ulasan individual dan tanggal pengumpulan tidak tersedia pada dataset lama, sehingga harus dicatat bila data diperbarui.
+   * Tab **Pelanggan** dapat mengirim ulasan terfilter ke `POST /api/v1/predict-sentiment/batch` dan menampilkan prediksi model berdampingan dengan label riset. Jalankan AI Engine terlebih dahulu atau gunakan AI Engine yang sudah di-deploy (`https://baso-aci-ai-engine.onrender.com`); alamatnya dapat diisi pada kolom URL di kartu prediksi sentimen atau diatur melalui `AI_ENGINE_URL` (default `http://localhost:8000`). URL ulasan individual dan tanggal pengumpulan tidak tersedia pada dataset lama, sehingga harus dicatat bila data diperbarui.
