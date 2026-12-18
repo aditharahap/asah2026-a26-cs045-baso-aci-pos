@@ -8,6 +8,10 @@ import { orderApi } from '../api/orderApi.js';
 import ActionStatusToast, { useAction } from '../components/ActionStatusToast.jsx';
 import StockAlertBanner from '../components/StockAlertBanner.jsx';
 import ChatWidget from '../components/ChatWidget.jsx';
+import SoundToggle from '../components/SoundToggle.jsx';
+import { OrderToasts, useOrderWatch, useToasts } from '../components/OrderNotifications.jsx';
+import { isLocal, markLocal, summarize } from '../data/notify.js';
+import { playDing } from '../notify/sound.js';
 import { STATUS, money, newId } from '../format.js';
 
 const CATEGORIES = ['Semua', ...new Set(MENUS.map((m) => m.category))];
@@ -21,6 +25,18 @@ export default function CashierPage({ state }) {
   const [sending, setSending] = useState(false);
   const requestId = useRef(saved?.requestId ?? newId());
   const { action, close, run } = useAction();
+  const { toasts, push, dismiss } = useToasts();
+
+  // Dapur menandai pesanan selesai: bunyi "ding" + pop-up "siap diambil".
+  useOrderWatch(state.orders, ({ ready: done }) => {
+    const incoming = done.filter((o) => !isLocal('completed', o.id));
+    if (!incoming.length) return;
+    playDing();
+    incoming.forEach((o) => push({
+      id: o.id, tone: 'ready', title: `✅ Pesanan #${o.number} siap diambil`, body: summarize(o.items),
+      onOpen: () => document.getElementById('siap-diambil')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+    }));
+  });
 
   // Simpan keranjang setiap berubah; dikosongkan otomatis setelah terkirim.
   useEffect(() => { saveCart(cart, requestId.current); }, [cart]);
@@ -78,6 +94,7 @@ export default function CashierPage({ state }) {
 
   async function submit() {
     setSending(true);
+    markLocal('created', requestId.current); // pesanan dari tab ini tidak membunyikan bel dapur di tab ini
     const ok = await run('Mengirim pesanan ke dapur…', 'Pesanan masuk ke antrean dapur.',
       () => orderApi.createOrder({ requestId: requestId.current, cart }));
     if (ok) { setCart([]); touch(); }
@@ -117,7 +134,10 @@ export default function CashierPage({ state }) {
       </section>
 
       <aside className="order-panel" id="pesanan">
-        <h2>Pesanan Baru</h2>
+        <div className="panel-head">
+          <h2>Pesanan Baru</h2>
+          <SoundToggle />
+        </div>
         {!cart.length && <p className="muted">Pilih menu untuk mulai.</p>}
         {cart.map((line) => {
           const menu = menuById[line.menuId];
@@ -146,7 +166,7 @@ export default function CashierPage({ state }) {
           {sending ? 'Mengirim…' : 'Kirim ke Dapur →'}
         </button>
 
-        <section className="ready">
+        <section className="ready" id="siap-diambil">
           <h3>Siap Diambil <small>(dari dapur)</small></h3>
           {!ready.length && <p className="muted">Belum ada.</p>}
           <div>
@@ -185,6 +205,7 @@ export default function CashierPage({ state }) {
       )}
       <ChatWidget />
       <ActionStatusToast action={action} onClose={close} />
+      <OrderToasts toasts={toasts} dismiss={dismiss} />
     </div>
   );
 }

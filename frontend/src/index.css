@@ -272,3 +272,38 @@ button.small { min-height: 36px; padding: 0 10px; font-size: 13px; font-weight: 
 /* Hover tombol merah utama */
 .send:hover:not(:disabled), .primary:hover:not(:disabled), .chat-form button:hover:not(:disabled),
 .chat-launcher:hover, .mobile-cart:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+
+/* Notifikasi pesanan: tombol suara, pop-up pojok kanan atas, tiket baru berkedip */
+.kds-main header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.order-panel .panel-head h2 { margin: 0; }
+.sound-control { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sound-toggle { min-height: 40px; padding: 0 12px; border-radius: 20px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.sound-toggle.on { background: var(--sun-soft); border-color: var(--sun); color: var(--ink); }
+.sound-unlock { min-height: 40px; padding: 0 12px; border-radius: 20px; font-size: 13px; font-weight: 700;
+  background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+.sound-unlock:hover { background: var(--accent-deep); }
+
+.order-toasts { position: fixed; z-index: 30; top: 76px; right: 16px; display: flex; flex-direction: column; gap: 8px;
+  width: min(340px, calc(100% - 32px)); pointer-events: none; }
+.order-toast { display: flex; align-items: flex-start; pointer-events: auto; background: #fff; border: 1px solid var(--line);
+  border-left: 5px solid var(--accent); border-radius: 10px; box-shadow: 0 8px 24px #2a1f1926; animation: toast-in .25s ease-out; }
+.order-toast.ready { border-left-color: #367c49; }
+.order-toast-body { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 11px 4px 11px 13px;
+  border: 0; background: none; text-align: left; }
+.order-toast-body strong { font-size: 15px; }
+.order-toast-body span { color: var(--ink-soft); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order-toast-close { flex: none; width: 36px; height: 36px; margin: 6px; border: 0; background: none; color: var(--muted); font-size: 20px; }
+.order-toast-close:hover { background: var(--sun-soft); }
+@keyframes toast-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+
+.ticket.fresh { animation: ticket-flash 1.2s ease-in-out 3; }
+@keyframes ticket-flash {
+  0%, 100% { background: #fff; border-color: var(--line-strong); }
+  50% { background: var(--sun-soft); border-color: var(--sun); box-shadow: 0 0 0 3px var(--sun); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .order-toast { animation: none; }
+  .ticket.fresh { animation: none; background: var(--sun-soft); border-color: var(--sun); }
+}
+@media (max-width: 760px) { .order-toasts { top: 12px; right: 12px; } }
