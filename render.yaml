@@ -1,0 +1,48 @@
+# Blueprint Render untuk back-end Express + Socket.IO (tim FS).
+# Panduan lengkap: DEPLOY.md. AI engine (FastAPI) sudah di-deploy terpisah, tidak diatur di sini.
+# Variabel bertanda sync: false diminta Render saat Blueprint pertama kali dibuat.
+# Nilai rahasia JANGAN ditulis di file ini; isi lewat dashboard Render.
+services:
+  - type: web
+    name: baso-aci-backend
+    runtime: node
+    rootDir: backend
+    region: singapore
+    plan: free
+    # --omit=dev: embedded-postgres (khusus test/dev lokal) tidak ikut dipasang di server.
+    buildCommand: npm ci --omit=dev
+    # npm start juga menjalankan migrasi database (membuat tabel, katalog, dan akun awal).
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_SSL
+        value: "true"
+      - key: ALLOW_DEMO_RESET
+        value: "false"
+      - key: AUTH_TOKEN_HOURS
+        value: "12"
+      - key: FASTAPI_URL
+        value: https://baso-aci-ai-engine.onrender.com
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      # Dibuat acak otomatis oleh Render (256-bit). Jangan diganti setelah dipakai, semua sesi login akan keluar.
+      - key: AUTH_SECRET
+        generateValue: true
+      # Rahasia: diisi manual di dashboard Render.
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: SEED_PASSWORD_PEMILIK
+        sync: false
+      - key: SEED_PASSWORD_KASIR
+        sync: false
+      - key: SEED_PASSWORD_DAPUR
+        sync: false

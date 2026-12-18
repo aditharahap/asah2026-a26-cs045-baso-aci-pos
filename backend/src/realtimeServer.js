@@ -2,7 +2,7 @@
 // app (Express) tetap dari app.js; di sini hanya ditambah real-time dan migrasi database.
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
-import { env } from './config/env.js';
+import { corsOptions } from './config/env.js';
 import { migrate } from './db/migrate.js';
 import { attachIo, snapshot } from './realtime.js';
 import { refreshEarlyWarning } from './services/earlyWarningService.js';
@@ -10,7 +10,7 @@ import { assertAuthConfig, verifyToken } from './services/authService.js';
 
 export function createHttpServer(app) {
   const server = createServer(app);
-  const io = new Server(server, { cors: { origin: env.corsOrigins } });
+  const io = new Server(server, { cors: corsOptions });
   attachIo(io);
   // Hanya layar yang sudah login (token di handshake auth.token) yang boleh menerima data pesanan dan stok.
   io.use((socket, next) => {

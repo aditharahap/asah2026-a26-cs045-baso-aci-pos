@@ -21,7 +21,7 @@ npm run dev               # http://localhost:5000
 
 **Pengguna Mac:** port 5000 dipakai AirPlay Receiver. Isi `PORT=5001` di `.env` (dan
 `VITE_API_BASE_URL=http://localhost:5001/api/v1` di front-end), atau matikan AirPlay Receiver di System Settings.
-Server juga menjalankan migrasi saat `npm start`, jadi deploy ke Render cukup: build `npm install`, start `npm start`.
+Server juga menjalankan migrasi saat `npm start`. Deploy (Neon + Render + Vercel): ikuti [DEPLOY.md](../DEPLOY.md); konfigurasi Render ada di `render.yaml`.
 
 ## Yang sudah ada
 - Pesanan dari kasir disimpan dan disiarkan ke semua layar lewat Socket.IO (event `state:update`).
