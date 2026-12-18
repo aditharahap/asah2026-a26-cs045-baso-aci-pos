@@ -1,6 +1,7 @@
 // Data dari back-end: perintah lewat Axios, pembaruan layar lewat Socket.IO.
 import { io } from 'socket.io-client';
 import axiosClient, { API_URL } from './axiosClient.js';
+import { getToken, logout } from '../auth/session.js';
 
 let state = null; // belum ada sampai snapshot pertama tiba
 let connected = false;
@@ -17,7 +18,9 @@ function applySnapshot(snapshot) {
   notify();
 }
 
-const socket = io(API_URL || undefined, { autoConnect: false });
+// Token login dikirim saat menyambung; server menolak layar yang belum login.
+const socket = io(API_URL || undefined, { autoConnect: false, auth: (cb) => cb({ token: getToken() }) });
+socket.on('connect_error', (error) => { if (error.message === 'UNAUTHORIZED' && getToken()) logout(); });
 socket.on('state:update', applySnapshot);
 socket.on('connect', () => { connected = true; notify(); });
 socket.on('disconnect', () => { connected = false; notify(); });
