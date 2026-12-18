@@ -655,7 +655,7 @@ with tab1:
         f"<div class='rec'><span class='no'>1</span><div><b>Siapkan kapasitas di hari dan jam ramai.</b> {hari_ramai}, pukul {rentang_jam} WIB. Siapkan staf dan bahan sebelum jam tersebut.</div></div>"
         f"<div class='rec'><span class='no'>2</span><div><b>Prioritaskan restock bahan rawan.</b> {daftar_bahan} paling sering habis. Naikkan stok awal sebelum hari ramai.</div></div>"
         f"<div class='rec'><span class='no'>3</span><div><b>Pertahankan menu andalan.</b> {menu_utama} menyumbang sekitar {porsi_omzet:.0f}% omzet. Jaga ketersediaannya.</div></div>"
-        f"<div class='rec'><span class='no'>4</span><div><b>Paket bundling.</b> Tawarkan {menu_utama} bersama {minuman_top} untuk menaikkan nilai rata-rata pesanan.</div></div>"
+        f"<div class='rec'><span class='no'>4</span><div><b>Paket bundling.</b> {menu_utama} bersama {minuman_top} layak dicoba sebagai peluang <i>cross-sell</i>; dampaknya terhadap nilai pesanan belum terbukti dari data dan perlu diuji.</div></div>"
         f"<div class='rec'><span class='no'>5</span><div><b>Peringatan dini.</b> Gunakan tab Simulasi setiap pagi sebelum buka untuk mengecek stok awal.</div></div>")
 
     trx_wk = trx_filter.copy()
@@ -1010,7 +1010,7 @@ with tab5:
 
     with st.container(border=True):
         st.markdown("<div class='judul-kartu'>Kalkulator Simulasi Stok Dapur Harian</div>"
-                    "<div class='sub-kartu'>Stok tersedia = stok awal pagi + restock hari ini. Risiko dihitung dari seberapa sering pemakaian historis bahan tersebut melebihi stok tersedia (hari kerja atau akhir pekan sesuai pilihan).</div>", unsafe_allow_html=True)
+                    "<div class='sub-kartu'>Stok tersedia = stok awal pagi + restock hari ini. Risiko dihitung dari seberapa sering pemakaian historis bahan tersebut melebihi stok tersedia (hari kerja atau akhir pekan sesuai pilihan). Saran tambahan stok memakai persentil ke-95 pemakaian historis.</div>", unsafe_allow_html=True)
         sim1, sim2, sim3, sim4 = st.columns(4)
         in_bahan = sim1.selectbox("1. Bahan baku", sorted(list(map_kode.keys())))
         data_bahan = df_stok[df_stok['bahan'] == in_bahan]
@@ -1053,7 +1053,7 @@ with tab5:
         kp_html("Status", judul_s, bg_s, fg_s, f"<div class='k' style='color:{fg_s}'>{isi_s}</div>", ukuran="1.3rem")), unsafe_allow_html=True)
 
     with st.expander("Lihat detail perbandingan & akurasi model machine learning", expanded=False):
-        st.markdown(f"Data dibagi berdasarkan urutan waktu (75% data awal untuk *training*, 25% data setelah tanggal **{metrik['batas_tgl']}** untuk *testing* tanpa kebocoran data).")
+        st.markdown(f"Data dibagi berdasarkan urutan waktu (75% data awal untuk *training*, 25% data setelah tanggal **{metrik['batas_tgl']}** untuk *testing*, sehingga data uji tidak bocor ke data latih). Catatan: fitur stok awal berkaitan langsung dengan label stok habis, jadi akurasi klasifikasi yang tinggi perlu dibaca dengan hati-hati. Seluruh hasil berasal dari data simulasi.")
         m1, m2 = st.columns(2)
         with m1:
             st.markdown("**1. Model Klasifikasi (Prediksi Risiko Stok Habis)**")
