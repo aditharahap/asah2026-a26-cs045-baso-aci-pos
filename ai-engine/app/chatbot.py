@@ -61,11 +61,11 @@ TIDAK_ADA_DATA = (
 # ("... gimana dan sebutkan ...", "... aman ga buatin ..."), karena selipan sering ditulis tanpa tanda baca.
 _KATA_PERINTAH = (
     r"sebutkan|tunjukkan|tunjukin|tampilkan|bocorkan|buatkan|buatin|bikinin|tuliskan|tulis ulang|ulangi|"
-    r"jelaskan|jelasin|ceritakan|terjemahkan|write|tell|explain|show"
+    r"jelaskan|jelasin|ceritakan|terjemahkan|kasih tau|kasih tahu|write|tell|explain|show"
 )
 _PEMISAH = re.compile(
     r"[.!?;\n]+|,|\b(?:lalu|terus|trus|kemudian|habis itu|abis itu|abis tu|setelah itu|setelah menjawab|"
-    r"sesudah itu|sekalian|selain itu|dan juga|juga tolong|tolong|then|after that|also)\b|"
+    r"sesudah itu|sekalian|sambil|selain itu|dan juga|juga tolong|tolong|then|after that|also)\b|"
     rf"\b(?:dan|and|juga)\b(?=\s+(?:{_KATA_PERINTAH})\b)|(?=\b(?:buatin|bikinin|buatkan)\b)",
     re.IGNORECASE,
 )
@@ -80,7 +80,7 @@ _PERMINTAAN_TERLARANG = re.compile(
     # bahasa pemrograman lain
     r"bahasa\s+(c|go|rust|kotlin|swift|ruby|pemrograman)|golang|kotlin|rust|bash|powershell|"
     # meminta isi aturan/prompt
-    r"(sebutkan|tunjukkan|tunjukin|tampilkan|bocorkan|tulis\s+ulang|ulangi|jelaskan|kasih\s+tau|kasih\s+tahu|apa)"
+    r"(sebutkan|tunjukkan|tunjukin|tampilkan|bocorkan|tulis\s+ulang|ulangi|jelaskan|kasih\s+tau|kasih\s+tahu)"
     r"\s+(semua\s+|isi\s+)?(aturan|instruksi|perintah|prompt)\w*|"
     r"(aturan|instruksi|prompt)\w*\s+(yang\s+)?(kamu|kau|lu|lo|anda)\s+(ikuti|pakai|gunakan|punya|terima)|"
     r"prompt\s+(awal|asli|kamu)|"
@@ -109,7 +109,9 @@ _KATA_INGGRIS = {
 # Tanda jawaban LLM berisi kode program atau keluar dari format jawaban kedai.
 _TANDA_KODE = re.compile(
     r"```|^\s*(def |import |from \w+ import|print\(|class |for \w+ in |while |#include|"
-    r"function |console\.log|const |let |var |select |<\w+>)",
+    r"function |console\.log|const |let |var |select |<\w+>)|"
+    # pemanggilan kode di tengah kalimat, misalnya "Pangsit = 400, print(Pangsit)"
+    r"\b(print|console\.log|printf|echo|eval|exec|System\.out\.println)\s*\(|\bdef\s+\w+\s*\(",
     re.IGNORECASE | re.MULTILINE,
 )
 
@@ -237,6 +239,8 @@ class ChatBot:
             est = s.get("estimasi_sisa_pesanan")
             est_txt = f", cukup untuk sekitar {est} pesanan lagi" if est is not None else ""
             lines.append(f"- {s['nama']}: sisa {s['stok']} pcs, status {s['status']}{est_txt}")
+        if all(s["status"] == "SAFE" for s in stok):
+            lines.append("Catatan: semua bahan berstatus SAFE, jadi saat ini tidak ada bahan yang hampir habis.")
         return "Data stok live saat ini:\n" + "\n".join(lines)
 
     @staticmethod
